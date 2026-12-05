@@ -1,0 +1,23 @@
+seed: 20261117
+out: results/E_review_round2
+workers: 8
+threshold_pct: 0.2
+confidence: 0.95
+min_peaks: 10
+crossed_learned:
+  reference_peaks: results/E_review_round1/crossed/reference_peaks.json
+  e4_config: configs/E4.yaml
+  train_config: configs/E3c.yaml
+  p: [0.03, 0.001]
+  n_thin: 3
+  methods: [N2V-self, N2N-self]
+  seeds: [0, 1]
+gain_offset:
+  peaks: results/E4c/peaks.npz
+  frames: results/E4/frames.csv
+  source_config: configs/E3c.yaml
+  e0: results/E0/ptc_nps.json
+  gains: [0.064, 0.073, 0.077]
+  p: [0.03, 0.001]
+  estimators: [gauss128, dtft256]
+  methods: [P0, P1, P4, N2V-self, N2N-self]

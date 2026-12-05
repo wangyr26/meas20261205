@@ -1,0 +1,11 @@
+seed: 20261109
+workers: 10
+calibration: results/E1_select/calibration.json
+mags: [800000, 400000]
+cs_mm: [0.5, 1.0, 1.2]
+df_nm: [-150, -125, -100, -75, -50, -25, 0, 25, 50, 75, 100, 125, 150]
+df_spread_nm: 10
+L_nm: [1.5, 2.3]
+n_img: 3
+ctf: {focal_spread_nm: 4.0, alpha_mrad: 0.2}
+dose_from: A26

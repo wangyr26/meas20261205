@@ -1,0 +1,8 @@
+group,mag_subset,exp_ms,frames
+A25,auxiliary,680.0,4
+A25,auxiliary,800.0,16
+A25,certificate,680.0,4
+A25,certificate,800.0,16
+A25b,certificate,500.0,1
+A25b,certificate,520.0,8
+A26,certificate,1000.0,32

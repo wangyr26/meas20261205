@@ -1,0 +1,17 @@
+seed: 20261110
+device: cuda
+workers: 12
+group: A26
+mags: [800000, 600000, 500000, 400000]
+gain: 0.073
+p: [0.03, 0.01, 0.003, 0.001]
+n_thin: 3
+p1_sigma: 1.0
+methods: {learned: [N2V-self, N2N-self], seeds: [0, 1, 2]}
+train: {steps: 2000, batch: 64, patch: 64, lr: 0.0004, mask_frac: 0.02, channels: 32}
+estimator:
+  primary: {est: gauss, tile: 128, qmin_ref: 30}
+  secondary: {est: dtft, tile: 256, qmin_ref: 30}
+  band_halfwidth: 0.065
+criterion: {threshold_pct: 0.2}
+smoke: {mags: [800000, 400000], p: [0.01], n_thin: 1, seeds: [0], steps: 200}

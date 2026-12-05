@@ -1,0 +1,23 @@
+seed: 20261113
+workers: 6
+fft_threads: 2
+a_nm: 0.4078
+zone: "[110]"
+box_px_400k: 448
+fine_factor: 8
+slice_A: 2.0
+particles:
+  - {kind: sphere, D: 4.0}
+  - {kind: sphere, D: 6.0}
+  - {kind: sphere, D: 8.0}
+  - {kind: slab, D: 6.0, t: 2.0}
+  - {kind: slab, D: 6.0, t: 5.0}
+  - {kind: slab, D: 6.0, t: 10.0}
+energy_eV: 200000
+cs_mm: [0.5, 1.0, 1.2]
+df_nm: {start: -150, stop: 150, step: 10}
+focal_spread_nm: 4.0
+alpha_mrad: 0.2
+windows: {"400k": [128, 256], "800k": [128, 512]}
+estimators: [dtft, gauss]
+smoke: {particles: [{kind: sphere, D: 4.0}], cs_mm: [1.0], df_nm: {start: -60, stop: 40, step: 50}, fine_factor: 4}

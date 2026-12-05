@@ -1,0 +1,27 @@
+\begin{table}[!t]\centering
+\caption{Summary of sub-pixel spacing estimators and image-processing conditions.}\label{tab:methods}
+\smallskip
+{\setlength{\tabcolsep}{3.0pt}\begin{tabular}{@{}llp{3.70cm}p{5.10cm}r@{}}
+\toprule
+Estimator code & Tile $N$ (px) & Spectral support & Localization / background model & Sinusoid err.\ (\%) \tabularnewline
+\midrule
+\texttt{Gauss128} (primary) & 128 & \raggedright 2$\times$ padded FFT, $7\times7$ patch & \raggedright 2D elliptical Gaussian + constant pedestal & $\leq 4\times 10^{-4}$ \tabularnewline
+\texttt{GaussPlane128} & 128 & \raggedright 2$\times$ padded FFT, $11\times11$ patch & \raggedright 2D elliptical Gaussian + tilted planar pedestal & $\leq 2\times 10^{-3}$ \tabularnewline
+\texttt{GaussBgSub128} & 128 & \raggedright 2$\times$ padded FFT, $7\times7$ patch & \raggedright Outlier-clipped radial shell subtraction + \texttt{Gauss128} & $\leq 2\times 10^{-5}$ \tabularnewline
+\texttt{DTFT256} / \texttt{DTFT128} & 256 / 128 & \raggedright Continuous $|\mathrm{DTFT}|^2$ peak & \raggedright Iterated $5\times5$ local log-quadratic maximum & $\leq 10^{-9}$ \tabularnewline
+\texttt{GPA08} / \texttt{GPA15} & 256 & \raggedright Gaussian mask $\sigma_k = 0.08, 0.15|\mathbf{g}|$ & \raggedright Iterated real-space geometric phase gradient & $\leq 4\times 10^{-4}$ \tabularnewline
+\texttt{Cent15} & 256 & \raggedright Gaussian mask $\sigma_k = 0.15|\mathbf{g}|$ & \raggedright Iterated power-weighted spectral centroid & $\leq 4\times 10^{-4}$ \tabularnewline
+\midrule
+Processing code & Category & \multicolumn{2}{l}{Operation and key hyperparameters} & Slope $\eta(k_{111})$ \tabularnewline
+\midrule
+\texttt{P0} (baseline) & Unprocessed & \multicolumn{2}{l}{Thinned count map without restoration} & $\eta = 0$ \tabularnewline
+\texttt{P1} (Gaussian) & Linear low-pass & \multicolumn{2}{l}{Isotropic Gaussian blur, $\sigma = 1.0$~px} & $\eta < 0$ \tabularnewline
+\texttt{P2} (Wiener) & Linear sharpen & \multicolumn{2}{l}{Gaussian inverse ($\sigma = 1.0$~px, $\alpha = 0.1$, $|H|_{\max}=1.7$)} & $\eta > 0$ \tabularnewline
+\texttt{P3} (Bragg mask) & Linear passband & \multicolumn{2}{l}{Flat-top annulus ($0.75\,k_{111}$--$1.25\,k_{200}$, $0.1\,k_{111}$ taper)} & $\eta = 0$ \tabularnewline
+\texttt{P4} (\texttt{BM3D}) & Patch collaborative & \multicolumn{2}{l}{Anscombe VST + unit-variance BM3D + exact unbiased inverse} & Adaptive \tabularnewline
+\texttt{N2V} (self-sup.) & Blind-spot U-Net & \multicolumn{2}{l}{32-ch, 2-pool U-Net (471k params), $2\%$ masked in $5\times5$} & Adaptive \tabularnewline
+\texttt{N2N} (self-sup.) & Split-frame U-Net & \multicolumn{2}{l}{Binomial half-dose split, bidirectional 32-ch U-Net, summed output} & Adaptive \tabularnewline
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize\raggedright Sinusoid baseline error gives the maximum relative period error $100|\hat{D}-D|/D$ (\%) on noise-free Hann-windowed sinusoids across orientations and non-integer frequencies ($6.9$--$13.6$~px period). $\eta = \mathrm{d}\ln|H(k)|^2/\mathrm{d}k|_{k_{111}}$ denotes the local log-power transfer slope across the Au\{111\} band ($0.07$--$0.15\text{ cycles px}^{-1}$). \texttt{GaussPlane128} uses an $11\times11$ padded neighbourhood ($\pm 2.5$ unpadded bins) so patch borders sample background outside the $\pm 2$-bin Hann mainlobe.}
+\end{table}

@@ -1,0 +1,37 @@
+workers: 12
+device: cuda
+estimators:
+  gauss128: {kind: gauss, peaks: n128, tile: 128}
+  dtft256:  {kind: dtft, peaks: n256, tile: 256}
+  gpa08:    {kind: gpa, peaks: n256, tile: 256, sigma_rel: 0.08}
+  gpa15:    {kind: gpa, peaks: n256, tile: 256, sigma_rel: 0.15}
+  cent15:   {kind: centroid, peaks: n256, tile: 256, sigma_rel: 0.15}
+qmin_ref: 30
+band_halfwidth: 0.065
+methods:
+  classical: [P0, P1, P2, P3, P4]
+  learned: [N2V-self, N2N-self]
+  seeds: [0, 1]
+p1_sigma: 1.0
+p2: {sigma: 1.0, alpha: 0.1}
+p3: {halfwidth: 0.25, taper_frac: 0.10}
+p4: {profile: np}
+train: {steps: 2000, batch: 64, patch: 64, lr: 0.0004, mask_frac: 0.02, channels: 32}
+criterion: {threshold_pct: 0.2}
+synthetic:
+  seed: 20261115
+  calibration: results/E1_select/calibration.json
+  mags: [800000, 600000, 500000, 400000]
+  L_nm: [1.5, 2.3]
+  size: 2048
+  n_test: 4
+  doses: [3, 10, 30, 100, 300]
+real:
+  e4_config: configs/E4.yaml
+predictions:
+  T1: "P2 (Wiener, sharpening), gauss128, synthetic: dP0 < 0 with CI excluding 0 in >= 75 % of (mag, dose) cells"
+  T2: "P3 (Bragg ring, flat at the reflections), dtft256, synthetic, dose >= 30: |dP0| < 0.05 % in every cell"
+  T3: "P4 (VST+BM3D), gauss128, real pooled: dP0 > 0 with CI excluding 0 in >= 3 of the 4 p values"
+  T4: "cent15 (power-weighted centroid) vs dtft256, real pooled, N2V/N2N, p <= 0.01: |dP0(cent15)| > |dP0(dtft256)| in >= 75 % of (method, p) cells. gpa08/gpa15: no directional prediction, reported"
+  T5: "synthetic, gauss128, methods P4/N2V/N2N, all (mag, dose) cells: Spearman rho(PSNR gain, dP0) > 0 with p < 0.05. Within-dose rho across methods x mags: reported, no prediction"
+smoke: {mags: [400000], doses: [10], n_test: 1, size: 768, seeds: [0], steps: 200, p: [0.01], n_thin: 1}

@@ -1,0 +1,30 @@
+\begin{table}[!t]\centering
+\caption{Paired restoration spacing shifts, 3-position $t_2$ states and radial background-levelling mitigation on dose-thinned 2026 raw frames (12 images, 400k--800k).}\label{tab:shift}
+\smallskip
+{\setlength{\tabcolsep}{1.9pt}\begin{tabular}{@{}llrrlrrlrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{\texttt{Gauss128} (primary)} & \multicolumn{3}{c}{\texttt{GaussBgSub128} (levelled)} & \multicolumn{3}{c}{\texttt{DTFT256} ($N=256$)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+$p$ (q/px) & Method & Shift (\%) [95\% CI] & Ret. & State (img/$t_2$) & Shift (\%) [95\% CI] & Ret. & $t_2$ & Shift (\%) [95\% CI] & Ret. & SD \\
+\midrule
+0.03 (175) & Gaussian (P1) & +0.12\,[0.09,\,0.15] & 99 & within / within & +0.08\,[0.06,\,0.10] & 99 & within & +0.04\,[0.03,\,0.05] & 97 & 1.00 \\
+ & Wiener (P2) & ${-}$0.08\,[${-}$0.10,\,${-}$0.06] & 99 & within / within & ${-}$0.06\,[${-}$0.07,\,${-}$0.05] & 99 & within & ${-}$0.03\,[${-}$0.03,\,${-}$0.02] & 97 & 1.00 \\
+ & Bragg mask (P3) & 0.00\,[0.00,\,0.00] & 100 & within / within & 0.00\,[${-}$0.02,\,0.02] & 100 & within & 0.00\,[0.00,\,0.00] & 97 & 1.00 \\
+ & BM3D (P4) & +0.26\,[0.21,\,0.31] & 99 & exceeds / indet. & +0.15\,[0.13,\,0.17] & 99 & indet. & +0.07\,[0.06,\,0.09] & 95 & 1.02 \\
+ & N2V & +0.24\,[0.17,\,0.31] & 99 & indet. / exceeds & +0.17\,[0.13,\,0.21] & 99 & within & +0.08\,[0.06,\,0.10] & 97 & 1.01 \\
+ & N2N & +0.26\,[0.19,\,0.33] & 99 & indet. / exceeds & +0.18\,[0.13,\,0.23] & 99 & within & +0.09\,[0.07,\,0.11] & 97 & 1.02 \\
+\midrule
+0.001 (5.8) & Gaussian (P1) & +0.47\,[0.36,\,0.58] & 93 & exceeds / exceeds & +0.14\,[0.11,\,0.18] & 93 & within & +0.05\,[0.04,\,0.05] & 74 & 1.00 \\
+ & Wiener (P2) & ${-}$0.31\,[${-}$0.34,\,${-}$0.27] & 93 & exceeds / exceeds & ${-}$0.09\,[${-}$0.11,\,${-}$0.08] & 93 & within & ${-}$0.04\,[${-}$0.05,\,${-}$0.03] & 74 & 1.00 \\
+ & Bragg mask (P3) & ${-}$0.03\,[${-}$0.06,\,0.00] & 94 & within / within & +0.09\,[0.03,\,0.15] & 93 & within & 0.00\,[0.00,\,0.00] & 75 & 1.00 \\
+ & BM3D (P4) & +2.70\,[2.05,\,3.35] & 84 & exceeds / exceeds & +0.90\,[0.54,\,1.26] & 85 & exceeds & +0.19\,[0.14,\,0.25] & 58 & 1.16 \\
+ & N2V & +1.74\,[1.06,\,2.43] & 88 & exceeds / exceeds & +0.60\,[0.32,\,0.88] & 90 & exceeds & +0.18\,[0.12,\,0.24] & 69 & 1.02 \\
+ & N2N & +1.16\,[0.29,\,2.04] & 89 & exceeds / exceeds & +0.35\,[${-}$0.02,\,0.73] & 90 & indet. & +0.10\,[0.01,\,0.19] & 69 & 0.99 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Per-magnification mean shifts (\%) across 800k\,/\,600k\,/\,500k\,/\,400k at $p=0.001$ ($2.8 / 4.2 / 6.2 / 10.1$~q/px; full table in Supplementary Table~S7):}} \\
+0.001 by $M$ & BM3D (P4) & \multicolumn{3}{c}{+3.98/+2.85/+2.31/+1.67} & \multicolumn{3}{c}{+1.79/+0.65/+0.70/+0.45} & \multicolumn{3}{c}{+0.33/+0.18/+0.17/+0.10} \\
+ & N2V & \multicolumn{3}{c}{+0.62/+1.17/+1.83/+3.35} & \multicolumn{3}{c}{+0.02/+0.54/+0.66/+1.19} & \multicolumn{3}{c}{+0.07/+0.14/+0.18/+0.32} \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize\raggedright Paired shift $\Delta_P = 100(k_{P0}/k_P - 1)$ (Eq.~(\ref{eq:dP0})) on identical thinned realizations (three dilutions per $p$; seeds $0,1$ for \texttt{N2V}/\texttt{N2N}). \texttt{Gauss128} and \texttt{DTFT256} report the frozen baseline series matching Fig.~\ref{fig:dose}; \texttt{GaussBgSub128} is evaluated on the paired mitigation run (retrained network baselines agree within $\leq 0.07$ percentage points, Supplementary Section~S4). Parentheses after $p$ give pooled mean equivalent quanta px$^{-1}$ ($84$--$302$~q/px at $p=0.03$; $2.8$--$10.1$~q/px at $p=0.001$). Bracketed intervals are 12-image 95\% $t$-intervals; \texttt{Gauss128} State reports \texttt{12-img / 3-pos $t_2$} classifications against $\pm 0.2\%$, and \texttt{GaussBgSub128} gives the 3-position $t_2$ state. Ret.: pairwise retained percentage of full-dose reference peaks. SD: 3-realization fixed-peak repeat SD ratio under \texttt{DTFT256} (under \texttt{Gauss128} at $p=0.001$, SD ratios are $1.38, 1.07, 0.98$ for \texttt{BM3D}, \texttt{N2V}, \texttt{N2N}).}
+\end{table}

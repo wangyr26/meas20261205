@@ -1,0 +1,30 @@
+seed: 20261107
+workers: 14
+sets:
+  cert: {groups: [A25, A25b], mags: [800000, 600000, 500000, 400000]}
+  A26:  {groups: [A26], mags: [1000000, 800000, 600000, 500000, 400000]}
+
+d_search_nm: [0.17, 0.30]
+self_d111: {n: 256, qmin: 100}
+band_halfwidth: 0.065
+zone_tol_deg: 3.0
+
+estimator: gauss
+tile: 128
+qmin: 30
+n_fringes: 10
+huber_c: 1.345
+n_boot: 200
+
+sim_bias_halfwidth_pct: 0.038
+certificate:
+  d_ref_nm: 0.2322
+  U_ref_nm: 0.0030
+
+manual: {tile: 256, qmin: 30, top_k: 5, n_draws: 20000}
+
+variants:
+  - [dtft, 30, false]
+  - [gauss, 100, false]
+  - [gauss, 300, false]
+  - [gauss, 30, true]

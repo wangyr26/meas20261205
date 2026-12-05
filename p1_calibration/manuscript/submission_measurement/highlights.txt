@@ -1,0 +1,5 @@
+Image restoration, estimator, and window size jointly bias TEM lattice calibration.
+Thinned low-dose BM3D/N2V/N2N shift spacings 1.2–2.7% pooled (up to 4.0% per mag).
+Radial background subtraction cuts low-dose bias ~3x at full 85–93% peak retention.
+Parameter-free expected-spectrum model predicts linear-filter shifts (93% in CI).
+Symmetric cursor and anisotropy budgets reconcile full-field and NMI certificates.

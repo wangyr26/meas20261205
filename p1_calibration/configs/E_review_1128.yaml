@@ -1,0 +1,94 @@
+seed: 20261128
+out: results/E_review_1128
+workers: 16
+device: cuda
+threshold_pct: 0.2
+confidence: 0.95
+min_peaks: 10
+
+r1_cert_diagnostics:
+  e1_frozen: configs/E1_frozen.yaml
+  e1_sets: configs/E1_sets_v2.yaml
+  e6_cert25: configs/E6_v2_cert25.yaml
+  e6_cert26: configs/E6_v2_cert26.yaml
+  band_halfwidths: [0.040, 0.065, 0.090]
+  kde_bw_factors: [0.5, 1.0, 1.5]
+  n_boot_check: 2000
+  cursor_quantization_px: [0.5, 1.0]
+  vendor_halfwidth_conservative_pct: 0.32
+  ctf_halfwidth_pct: 0.54
+  n_mc: 500000
+
+r2_q_threshold:
+  q_grid: [15, 20, 30, 50, 75, 100, 150, 200, 300, 500]
+  calibration: results/E1_select/calibration.json
+  n_syn_per_mag: 4
+  syn_dose: 300
+
+r3_mitigation:
+  e4_config: configs/E4.yaml
+  e3c_config: configs/E3c.yaml
+  p_values: [0.03, 0.001]
+  n_thin: 3
+  plane_half_grid: [3, 4]
+  whiten_smooth_sigma: 1.5
+
+r4_end_to_end:
+  e4_config: configs/E4.yaml
+  e3c_config: configs/E3c.yaml
+  p_values: [0.03, 0.001]
+  n_thin: 3
+
+r5_ep_extended:
+  base_round1: configs/E_review_round1.yaml
+  filters: [P1, P2, P3]
+  p2: {sigma: 1.0, alpha: 0.1}
+  p3: {halfwidth: 0.25, taper_frac: 0.10}
+  n_real: 200
+  slope_sim_peaks: 4000
+
+r6_correlated_noise:
+  calibration: results/E1_select/calibration.json
+  e3c_config: configs/E3c.yaml
+  e4_config: configs/E4.yaml
+  mags: [800000, 400000]
+  size: 1024
+  n_frames: 4
+  eq_doses: [6.0, 30.0]
+  psf_sigmas: [0.0, 0.6, 1.0]
+  read_noise_std: 0.3
+  seeds: [0, 1]
+  q_bin_edges: [0, 15, 30, 60, 120, 240, .inf]
+  detector:
+    tile: 128
+    flat_fraction: 0.30
+    flat_smooth_sigma: 4.0
+    radial_range: [0.05, 0.50]
+    radial_step: 0.01
+    flatness_band: [0.30, 0.50]
+    hf_band: [0.42, 0.50]
+    thinning_p: [1.0, 0.1, 0.03, 0.01, 0.003, 0.001]
+  psnr_unconfounded:
+    mag: 400000
+    dose: 10.0
+    gauss_sigmas: [0.0, 0.4, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0]
+    bm3d_scales: [0.5, 0.75, 1.0, 1.3, 1.6, 2.0, 2.5]
+    n2v_blends: [0.0, 0.25, 0.5, 0.75, 1.0]
+
+r7_net_robustness:
+  e4_config: configs/E4.yaml
+  e3c_config: configs/E3c.yaml
+  p_values: [0.03, 0.001]
+  n_thin: 3
+  seeds_5: [0, 1, 2, 3, 4]
+  steps_grid: [1000, 2000, 5000]
+  channels_grid: [16, 32, 64]
+  prior_pull:
+    calibration: results/E1_select/calibration.json
+    mags: [800000, 400000]
+    size: 1024
+    n_train: 6
+    n_test: 4
+    delta: 0.05
+    doses: [3, 10, 30, 100]
+    seeds: [0, 1, 2]

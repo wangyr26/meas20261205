@@ -1,0 +1,6 @@
+scenario,n_bins,log_log_slope,intercept
+infinite_L_true_Q,15,-1.0016,-1.6426
+fixed_L_true_Q,15,-0.284,-2.359
+fixed_L_noisy_Qemp,17,-0.2739,-2.1928
+variable_L_independent_Qemp,17,-0.2435,-2.1448
+variable_L_noisy_Qemp,18,-0.4234,-1.5374

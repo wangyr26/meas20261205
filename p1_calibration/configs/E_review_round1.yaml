@@ -1,0 +1,46 @@
+seed: 20261117
+out: results/E_review_round1
+workers: 8
+threshold_pct: 0.2
+confidence: 0.95
+min_peaks: 10
+restat:
+  source_config: configs/E3c.yaml
+  real: results/E4c
+  synthetic: results/E3c
+  frames: results/E4/frames.csv
+  position_metadata: results/E1_A26/per_image.csv
+  support: [pairwise, all_methods]
+budget:
+  configs: [configs/E6_v2_cert25.yaml, configs/E6_v2_cert26.yaml]
+  n_mc: 500000
+  ctf_halfwidth_pct: 0.54
+  vendor_halfwidth_pct: 0.31
+  differential_vendor_multipliers: [0, 1, 2]
+  differential_ctf_halfwidth_pct: [0.50, 1.08]
+  repeatability_rho: [0.0, 0.5, 1.0]
+crossed:
+  e4_config: configs/E4.yaml
+  p: [0.03, 0.001]
+  n_thin: 3
+  tiles: [128, 256]
+  qmin_ref: 30
+  band_halfwidth: 0.065
+  max_peaks_per_image: 32
+  reference_step: 256
+  methods: [P0, P1, P4]
+  p1_sigma: 1.0
+  bm3d_profile: np
+mechanism:
+  periods: [6.9, 13.6]
+  L_px: [40, .inf]
+  Q_ref: [30, 100]
+  noise_correlation_sigma: [0.0, 0.7]
+  n_real: 200
+  reference_tile: 128
+  tiles: [128, 256]
+  frame_size: 384
+  filter_sigma: 1.0
+  contrast: 0.1
+  angle_deg: 23.0
+  phase: 0.0

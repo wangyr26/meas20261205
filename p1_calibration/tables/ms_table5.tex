@@ -1,0 +1,22 @@
+\begin{table}[!t]\centering
+\caption{Crossed estimator $\times$ tile-size experiment: paired spacing shifts (\%) [95\% CI] on concentric tile centres and common reflections.}\label{tab:crossed}
+\smallskip
+{\setlength{\tabcolsep}{2.2pt}\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Paired shift (\%) [95\% CI] on four-way common support} & & \\
+\cmidrule(lr){3-6}
+$p$ & Method & \texttt{Gauss128} & \texttt{DTFT128} & \texttt{Gauss256} & \texttt{DTFT256} & Ret. & $n_{\mathrm{img}}$ \\
+\midrule
+0.03 & Gaussian (P1) & +0.087\,[0.054,0.119] & +0.062\,[0.047,0.077] & +0.041\,[0.030,0.052] & +0.032\,[0.021,0.043] & 96 & 12/12 \\
+ & BM3D (P4) & +0.173\,[0.090,0.255] & +0.117\,[0.060,0.173] & +0.065\,[0.034,0.097] & +0.073\,[0.043,0.102] & 94 & 12/12 \\
+ & N2V & +0.188\,[0.132,0.244] & +0.123\,[0.095,0.152] & +0.082\,[0.061,0.104] & +0.065\,[0.044,0.086] & 95 & 12/12 \\
+ & N2N & +0.194\,[0.136,0.252] & +0.130\,[0.095,0.165] & +0.088\,[0.062,0.114] & +0.067\,[0.043,0.091] & 95 & 12/12 \\
+\midrule
+0.001 & Gaussian (P1) & +0.178\,[0.138,0.217] & +0.108\,[0.068,0.147] & +0.058\,[0.042,0.073] & +0.036\,[0.023,0.050] & 70 & 12/12 \\
+ & BM3D (P4) & +0.979\,[0.301,1.657]$^{a}$ & +0.537\,[0.134,0.940]$^{a}$ & +0.249\,[0.137,0.360]$^{a}$ & +0.140\,[0.055,0.225]$^{a}$ & 53 & 11/12 \\
+ & N2V & +0.558\,[0.391,0.724] & +0.337\,[0.238,0.435] & +0.179\,[0.072,0.287] & +0.129\,[0.049,0.209] & 64 & 12/12 \\
+ & N2N & +0.306\,[${-}$0.021,0.632] & +0.217\,[0.003,0.431] & +0.115\,[0.003,0.227] & +0.060\,[${-}$0.013,0.133] & 66 & 12/12 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize\raggedright Reference peaks are fixed on full-dose frames on non-overlapping 256-px tiles; each concentric 128-px tile shares the exact same centre (Section~\ref{sec:metrics}). Within each row, all four columns evaluate the identical four-way common peak set valid in the reference, unprocessed (\texttt{P0}) and restored frames (Ret., in \%; note that different methods retain slightly different common subsets). $^{a}$11 of 12 images retained $\geq 10$ four-way common peaks; interval computed over the 11 valid images.}
+\end{table}

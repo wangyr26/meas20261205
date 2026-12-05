@@ -1,0 +1,16 @@
+[project]
+name = "jlmetro"
+version = "0.1.0"
+description = "Traceable lattice-based TEM magnification calibration and restoration-bias evaluation"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.4,<2.5", "scipy>=1.17,<1.18", "Pillow", "pyyaml", "matplotlib", "torch>=2.11,<2.12"]
+
+[project.optional-dependencies]
+research = ["bm3d==4.0.3", "abtem>=1.0,<1.1", "ase", "pandas"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

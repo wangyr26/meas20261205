@@ -1,0 +1,65 @@
+\section{Discussion}\label{sec:discussion}
+
+Our findings demonstrate that image restoration, sub-pixel frequency localization, spatial windowing and peak selection
+act jointly as a percent-level influence in lattice-based TEM magnification calibration. Building on prior studies of
+native spectral background pull in cryo-EM gold rings \cite{Dickerson2024} and Fourier-mask trade-offs in GPA strain
+mapping \cite{Rouviere2005}, this work advances the metrology in three ways. First, it decouples restoration-induced
+spectral slopes across linear, patch-collaborative and self-supervised denoisers on common reflections. Second, it
+predicts linear-filter pull without free parameters via Eqs.~(\ref{eq:bg})--(\ref{eq:ep}) and validates
+retention-preserving radial background subtraction. Third, it integrates optical, processing and manual readout terms
+symmetrically into GUM and Student-$t$ calibration budgets.
+
+From a physical standpoint, spatial low-pass filtering tilts the additive noise floor beneath a finite-width Bragg peak
+in proportion to $-\eta w^2/Q_{\mathrm{th}}$, while intrinsic finite-grain coherence pull $b_{\mathrm{coh}}$ remains an
+order of magnitude smaller. This single spectral-slope mechanism unifies seemingly disparate observations across the
+study. Opposite-sign linear transfers pull spacings in opposite directions, while patch-based and neural denoisers
+display opposite magnification trends across 800k--400k as pixel-count scarcity competes against steeper high-frequency
+U-Net roll-off. Likewise, image-domain PSNR fails to rank dimensional accuracy because over-smoothing degrades spectral
+peak localization even near the visual fidelity optimum. The same mechanism governs candidate remedies: local planar
+pedestals are overwhelmed by unit-contrast periodogram speckle on small patches, whereas subtracting an azimuthally
+averaged radial background removes the isotropic additive slope cleanly without discarding weak reflections. Remaining
+nonlinear bias stems from multiplicative mainlobe tilt and orientation-adaptive smoothing along lattice fringes
+\cite{Vincent2021}, while narrow-band large-window DTFT localization inevitably trades smaller bias against elevated
+refinement loss of weak reflections.
+
+In routine high-dose calibration, transitioning from manual ten-fringe readout to automated full-field averaging exposes
+systematic between-protocol offsets on the order of $1\text{--}2\,\%$. Two metrological mechanisms are compatible with
+this divergence. On the measurement side, real sputtered gold films exhibit negative high-$Q$ selection drift that
+persists after spatial-gradient decoupling and radial whitening. Combined with unaveraged single-direction ellipticity
+and ten-fringe cursor quantization under the specified \texttt{cert++} manual-readout model, this protocol asymmetry
+reconciles three of four 2025 magnifications with zero at 95\,\% confidence. On the traceability side, the certified thin-film spacing $\dref=0.2322$~nm lies $1.4\,\%$ below
+unstrained bulk gold at $0.2355$~nm. Whenever a reference material is assigned under a localized high-contrast TEM
+protocol, protocol-specific negative readout bias partially cancels in manual $K_{\mathrm{cert}}=\dref/d_{\mathrm{cert}}$
+yet remains uncancelled in full-field $K_{\mathrm{auto}}$. Harmonizing readout protocols between primary value
+assignment and user calibration---or cross-checking against an independent bulk-traceable standard such as co-mounted
+Si\{220\}---is therefore essential for sub-percent calibration transfer. Likewise, the large 2026 excursions at 1M and
+800k reinforce that optical-state conditioning must precede high-magnification calibration \cite{Kobayashi2021}.
+
+Modern automated full-field averaging compresses statistical repeatability far below reference-material and optical
+uncertainties, reaching $10^{-4}$ levels in STEM \cite{Azulay2025} and $0.006\text{--}0.17\,\%$ in our 2025 TEM set.
+Because random sampling noise is no longer the limiting error source, calibration accuracy is now bottlenecked by
+protocol matching and image-analysis bias. Four actionable guidelines follow for routine calibration and low-dose
+quantitative microscopy:
+\begin{enumerate}
+  \item \textbf{Use raw count frames for dose-tolerant standards}: Archive and analyse unprocessed integer count frames
+  directly \cite{Kobayashi2024}, and distinguish full-field $K$ from local-ROI $K_{\mathrm{local}}$ when propagating
+  $u(K)$ to downstream measurements \cite{Lira2021}.
+  \item \textbf{Screen and mitigate low-dose restoration jointly with the estimator}: When low-dose denoising is
+  unavoidable in cryo-EM or \emph{in situ} internal calibration, estimate candidate linear-filter shifts via
+  Eq.~(\ref{eq:bg}) from full-dose peak widths $w^2$, filter slope $\eta(k_0)$ and target peak SNR $Q_{\mathrm{th}}$.
+  Prefer radial background levelling via \texttt{GaussBgSub128} or crossed common-support checks over wide-mask GPA
+  or centroid estimators.
+  \item \textbf{Replace PSNR with metrological validation metrics}: Report fixed-peak shifts, end-to-end re-detection
+  shifts and three-stage peak retention jointly whenever evaluating restoration algorithms for quantitative lattice
+  metrology.
+  \item \textbf{Adopt symmetric small-sample uncertainty propagation}: Propagate $n=3$ manual reference comparisons via
+  Student-$t$ Monte Carlo alongside symmetric protocol budgets that include cursor quantization and U-shaped
+  single-direction anisotropy.
+\end{enumerate}
+
+Finally, the scope of our numerical bounds should be stated clearly. The validation workflow, expected-spectrum
+screening principle and symmetric budget framework transfer naturally to STEM, cryo-EM and nanograting pitch metrology
+after modality-specific verification. The specific shift magnitudes, however, apply to one 200~kV TEM/scintillator
+system and one certified sputtered \Au film. They also reflect a binomial dose-thinning surrogate complemented by
+synthetic PSF-correlated checks rather than physical short-exposure series, alongside self-supervised U-Net training on
+the target image stack.

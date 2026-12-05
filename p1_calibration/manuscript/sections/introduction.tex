@@ -1,0 +1,50 @@
+\section{Introduction}\label{sec:intro}
+
+Lattice-based magnification calibration links transmission electron microscope (TEM) pixels to SI-traceable lengths
+through periodic reference structures \cite{ISO29301}. A certified interplanar spacing supplies the physical length
+reference, while the measured lattice period in pixels determines the pixel-size correction factor $K$ at a nominal
+magnification. Along this traceability chain, both hardware stability and specimen preparation have been characterized
+in detail across several fronts. On the column and optics side, Kobayashi \etal\ used Si(220) fringes at
+$800\,000\times$ to separate repeatability, day-to-day drift, specimen exchange, defocus, lens hysteresis and projector
+distortion \cite{Kobayashi2021}. Day-to-day drift alone contributed $2.3\,\%$ relative standard uncertainty, whereas
+same-day calibration achieved $3.2\,\%$ expanded uncertainty at $k=2$. On the specimen side, subsequent studies showed
+that edge thinning enlarges apparent Si lattice spacings \cite{Kobayashi2022} and that thick, low-contrast foils
+degrade statistical precision \cite{Kobayashi2024}. Even when hardware and specimen states are well controlled, however,
+the image-evaluation rule itself can alter calibrated lengths: comparing Si-calibrated TEM against metrological atomic
+force microscopy across nine sidewall pitch standards, Kizu and Kobayashi reduced a $+0.76\,\%$ mean offset under
+primary Fourier-peak readout to $+0.02\,\%$ by adopting a baseline-corrected spectral centroid \cite{Kizu2025}. Analogous
+peak-profile and evaluation effects govern SI-traceable grating and dimensional nanometrology more broadly
+\cite{Hori2024,Huser2023}.
+
+Moving from hardware stability to image evaluation, converting a recorded micrograph into a calibrated spacing is not
+unique. Instead, it depends on three coupled analysis choices: how each reflection is localized, which fringes and
+regions enter the summary, and whether the image is restored beforehand. First, sub-pixel frequency estimators---ranging
+from continuous discrete-time Fourier transform (DTFT) maxima \cite{Rife1974} and fitted Fourier peaks to geometric
+phase analysis (GPA) \cite{Hytch1998,Rouviere2005}, real-space peak-pair or profile fitting \cite{Galindo2007,Azulay2025}
+and spectral centroids---assign different weights to the spectral neighbourhood surrounding a Bragg spot. Second,
+sampling protocols diverge sharply in spatial and orientational coverage: manual certificate workflows typically
+measure ten-fringe spans across a few high-contrast grains along a single direction, whereas automated full-field
+pipelines aggregate hundreds of reflections across all azimuths. Third, image restoration inserts an explicit or
+implicit transfer function between detector counts and the analysed spectrum. Built-in camera deconvolution is often
+enabled by default during routine calibration, while low-dose denoising via periodic block matching
+\cite{Mevenkamp2015,Dabov2007} or self-supervised neural networks
+\cite{Krull2019,Lehtinen2018,Vincent2021,DaCosta2024,Crozier2024,Thornley2026,Lee2026} is increasingly applied to
+cryo-electron microscopy (cryo-EM) gold-film standards, beam-sensitive specimens carrying internal crystalline calibrants,
+and \emph{in situ} or \emph{operando} series where dose cannot be raised freely
+\cite{Sacchi2023,Pang2021,DegnanMorgenstern2025}.
+
+Prior work has illuminated isolated pieces of this evaluation chain. In cryo-EM gold-film calibration, Dickerson \etal\
+showed that a radially falling background in raw power spectra pulls weak \Au rings toward lower spatial frequency
+unless the spectrum is whitened \cite{Dickerson2024}, while Rouvi\`ere and Sarigiannidou analysed Fourier-mask size
+trade-offs in strain mapping \cite{Rouviere2005}. Nevertheless, how restoration-induced spectral slopes couple to
+estimator bandwidth, spatial window size and peak survival under SI-traceable calibration conditions---and how these
+analysis terms compare against routine manual calibration uncertainties---remains unquantified. Here we address this
+gap on a single 200~kV TEM by pairing archived \Au micrographs behind two national calibration certificates with
+ground-truth synthetic polycrystals across three linked investigations. First, we reanalyse the exact certificate
+micrographs with a pre-specified full-field pipeline to diagnose between-protocol offsets, scale-free
+$\{200\}/\{111\}$ ring consistency and cursor quantization in the absence of between-session drift. Second, using
+binomially dose-thinned raw frames down to $\sim 6$~equivalent quanta px$^{-1}$, we evaluate fixed-peak bias,
+end-to-end re-detection and retention-preserving radial background subtraction across linear filters, BM3D and two
+self-supervised U-Nets, decoupling estimator footprint from window size via a crossed $2\times2$ design. Third, we
+derive and validate a parameter-free expected-spectrum model for linear-filter bias and assemble symmetric
+within-session GUM and Student-$t$ Monte Carlo uncertainty budgets.

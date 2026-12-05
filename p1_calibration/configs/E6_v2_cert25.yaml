@@ -1,0 +1,22 @@
+seed: 20261114
+n_mc: 1000000
+inputs:
+  e1_per_mag: results/E1_v2_cert25/per_mag.csv
+  e1_cert: results/E1_v2_cert25/cert_comparison.csv
+  e1_variants: results/E1_v2_cert25/variants.csv
+  e1_config: configs/E1_frozen.yaml
+components:
+  d_ref:    {dist: normal, u_pct: 0.646, shared: true, source: "certificate U/2 = 0.0015 nm"}
+  rep_auto: {dist: t, from: e1_per_mag, source: "E1: s_img / sqrt(n_img), dof n_img - 1"}
+  est:      {dist: rect, halfwidth_pct: 0.038, source: "E1_frozen sim_bias_halfwidth_pct"}
+  sel:      {dist: rect, from: e1_variants, variant: [gauss, 300.0, false],
+             source: "E1 pre-set variant: strongest-fringe subset (Q>=300) minus primary"}
+  ctf:      {dist: rect, halfwidth_pct: 0.50, shared_part: true,
+             source: "E2c full-FOV -0.40..+0.45 % (weak-phase); E2b multislice single-particle defocus means -0.54..+0.39 %"}
+  ctf_protocol: {dist: rect, halfwidth_pct: 0.50,
+             source: "E2c manual minus full-FOV up to -0.39 %; E2b contrast-selected single region SD 0.51 %, 3 images -> 0.29 % (u of rect 0.5)"}
+  vendor:   {dist: rect, halfwidth_pct: 0.30, shared: true, source: "E5 vendor deconvolution, +-0.3 %"}
+  temp:     {dist: rect, halfwidth_pct: 0.0014, shared: true, source: "Au CTE 14e-6/K x 1 K"}
+use_stage:
+  aniso: {source: "E1 eps; random direction -> eps/sqrt(2)"}
+out: results/E6_v2_cert25

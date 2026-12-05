@@ -1,0 +1,362 @@
+\section{Results}\label{sec:results}
+
+Our findings follow the metrological chain from routine full-dose calibration to low-dose restoration, physical
+mechanism and uncertainty propagation. Section~\ref{sec:res-cert} compares automated full-field spacings against manual
+certificate readings on unaltered micrographs and diagnoses the origin of protocol divergence.
+Section~\ref{sec:res-dose} quantifies low-dose restoration shifts, opposing per-magnification trends and end-to-end
+re-detection effects. Section~\ref{sec:res-mitig} decouples estimator bandwidth from tile size, evaluates radial
+background mitigation and tests physical and neural-training robustness. Section~\ref{sec:res-mech} validates the
+parameter-free expected-spectrum model and quality scaling, and Section~\ref{sec:res-budget} bounds 2025 camera
+deconvolution before assembling symmetric within-session uncertainty budgets.
+
+\subsection{Certificate comparison and protocol diagnostics}\label{sec:res-cert}
+
+Before examining low-dose denoising, we ask whether automated full-field reanalysis already diverges from manual
+certificate readings on identical, unaltered micrographs. Combining full-field reanalysis with scale-free ring checks,
+quality-threshold scans and our manual readout proxy isolates both the magnitude and the physical origin of routine
+protocol divergence.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_certificate_v3}
+  \caption{Automated full-field spacings and protocol comparisons on the 2025 (a,b) and 2026 (c,d) certificate sets.
+  Panels (a,c) show per-image isotropic \Au spacings at $\pnom$ (blue dots; open diamond marks the anomalous evening frame
+  at 2026 1M, with open blue circle showing the two-frame concordant mean), automated means $\pm 2(u_{\mathrm{rep}}^2+u_{\mathrm{est}}^2)^{1/2}$ (blue circles), individual
+  certificate readings (orange dots), certificate means with both $\pm 2s_{\mathrm{cert}}/\sqrt{3}$ (thick orange) and
+  95\,\% $t_2$ intervals $\pm 4.30\,s_{\mathrm{cert}}/\sqrt{3}$ (thin light-orange whiskers), and manual-style proxy
+  means with central 95\,\% ranges (grey). Panels (b,d) plot manual-style 95\,\% ranges (green), single-direction
+  anisotropy $\pm\varepsilon$ (purple) and certificate intervals relative to $d_{\mathrm{auto}}$.}
+  \label{fig:cert}
+\end{figure}
+
+Without any low-dose denoising, automated full-field reanalysis of the 2025 certificate micrographs accepts
+$468\text{--}1\,555$ reflections per magnification and yields spacings $1.4\text{--}2.3\,\%$ above the certificate means
+across 800k--400k, as shown in Fig.~\ref{fig:cert}(a) and Table~\ref{tab:K}. Every individual 2025 micrograph lies above
+its corresponding certificate mean; enumerating all 35 three-frame subsets at 800k and all four subsets at 400k still
+places automated means $+0.97\text{--}1.80\,\%$ and $+1.91\text{--}2.10\,\%$ above the certificates, ruling out
+frame-subset selection alongside specimen drift. Internal diagnostics also separate fixed-window estimator agreement from
+tile-size effects. On the three 500k frames, manual certificate readings span $1.4\,\%$ whereas automated per-frame
+spacings span only $0.02\,\%$. Within fixed $128$-px tiles, switching from \texttt{Gauss128} to \texttt{DTFT128} changes
+$d_{\mathrm{auto}}$ by at most $0.07\,\%$ in 2025 and $0.05\,\%$ in 2026, and within fixed $256$-px tiles
+\texttt{Gauss256} and \texttt{DTFT256} agree within $0.03\,\%$. Changing both tile size and estimator simultaneously from
+\texttt{Gauss128} to \texttt{DTFT256} spans $-0.11\text{--}+0.19\,\%$ in 2025 and $-0.01\text{--}+0.16\,\%$ across 2026
+400k--800k, rising to $+0.74\,\%$ only at 2026 1M where $128$-px tiles hold roughly eight lattice periods, as detailed in
+Supplementary Section~S3. Scale-free $d_{200}/d_{111}$ ring ratios across both 2025 and 2026 likewise agree within
+$0.08\text{--}0.46\,\%$ between \texttt{Gauss128} and \texttt{DTFT256}, with a median difference of $0.25\,\%$. The
+measured ratios fall between $0.868$ and $0.880$, exceeding the ideal fcc value $\sqrt{3}/2=0.8660$ by $+0.3\text{--}1.6\,\%$;
+this mild excess reflects weaker $\{200\}$ ring SNR and contrast-transfer differences rather than primary estimator pull,
+as detailed in Supplementary Table~S5.
+
+\input{../tables/ms_table3}
+
+Protocol diagnostics clarify why localized manual readouts diverge from full-field averages on identical frames, as
+summarized in Fig.~\ref{fig:cert}(b) and Supplementary Section~S3. Tightening acceptance to high-contrast reflections,
+from $Q\geq 30$ to $Q\geq 300$, lowers apparent spacings by up to $0.64\,\%$ in 2025 and by $0.68\text{--}0.88\,\%$
+across 400k--800k on the 2026 raw frames. By contrast, strain-free synthetic polycrystals shift by at most $0.04\,\%$ at
+$N=256$ and by $+0.16\,\%$ under \texttt{Gauss128} on CTF-modulated 400k lattices. Controlled ablations rule out
+geometric gradients or spectral pedestals as the dominant driver: decoupling linear FOV gradients changes the 2026
+threshold shift by at most $0.04$ percentage points, while full-frame radial whitening reduces it by only
+$5\text{--}26\,\%$. A $-0.55\text{--}0.78\,\%$ residual remains and persists under narrow-band \texttt{DTFT256} at
+$-0.46\text{--}0.97\,\%$, as shown in Supplementary Fig.~S2 and Table~S6. This persistent negative drift points to
+microstructural or dynamical-contrast heterogeneity across sputtered gold grains when high-$Q$ gating preferentially
+selects strongly diffracting crystallites.
+
+Beyond high-$Q$ sub-population selection, three manual readings taken along single orientations on operator-chosen
+subregions cannot average out in-plane elliptical anisotropy, which reaches $\varepsilon=0.40\text{--}0.63\,\%$ in 2025,
+or local FOV gradients reaching $1.7\,\%$ at 800k. Grain-level CTF phase shifts add further local dispersion, spanning
+$-0.54\,\%$ to $+0.45\,\%$ full-field and up to $\sim 2\,\%$ on individual thin grains in weak-phase and \texttt{abTEM}
+multislice scans. Emulating localized high-$Q$ sampling with the continuous ten-fringe proxy accounts for
+$-0.08\text{--}0.84\,\%$ of mean shift. Incorporating whole-pixel cursor quantization over ten fringes, spanning
+$\pm 0.74\text{--}1.46\,\%$ across 800k--400k in Supplementary Table~S6, matches both the magnitude and the
+magnification trend of the remaining $0.5\text{--}1.0\,\%$ gap below the continuous proxy.
+
+Repeating the reanalysis on the unprocessed 2026 certificate archive accepts $1\,124\text{--}2\,755$ reflections per
+magnification, as presented in Fig.~\ref{fig:cert}(c,d) and Table~\ref{tab:K}. Across the consecutively acquired
+400k--600k frames, a comparable positive offset of $1.0\text{--}2.7\,\%$ with $0.50\text{--}0.66\,\%$ between-image RSD
+persists even with camera deconvolution turned off. At higher magnifications, however, the 2026 archive exposes how
+strongly calibration stability depends on optical conditioning: across the multi-day 1M and magnification-switched 800k
+runs, between-image RSD rises to $3.3\,\%$ and $2.4\,\%$. At 1M, the two concordant frames recorded on consecutive days
+agree closely at $0.23563$ and $0.23533$~nm, giving a \texttt{1M$^*$} mean of $0.23548$~nm that sits $+1.6\,\%$ above
+the certificate. By contrast, the intervening evening frame drops by $-5.6\,\%$ to $0.22236$~nm with $3.1\,\%$
+single-frame ellipticity. Because its scale-free $d_{200}/d_{111}$ ratio stays concordant with the other 1M frames at
+$0.8744$ versus $0.8750$, $\{200\}/\{111\}$ mis-indexing is ruled out in favour of an unrecorded lens or specimen-height
+excursion, as archived in Supplementary Table~S5.
+
+These full-dose comparisons establish that the consistent $1.4\text{--}2.3\,\%$ spacing offset between automated
+full-field averages and manual certificates is neither an estimator artefact nor session or subset drift. Instead, it is
+quantitatively compatible with coupled high-$Q$ grain selection, unaveraged anisotropy and ten-fringe cursor quantization
+alongside high-magnification optical conditioning. Because readout rules alone already produce percent-level differences at full dose, we next examine how
+low-dose image restoration reshapes calibrated spacings when noise forces denoising prior to measurement.
+
+\subsection{Low-dose restoration shifts, magnification trends and end-to-end effects}\label{sec:res-dose}
+
+When electron dose drops into the cryo-EM or \emph{in situ} regime, denoising is routinely inserted before lattice
+measurement. Using the binomially thinned 2026 raw series, we first isolate fixed-peak spacing shifts across six linear
+and nonlinear restoration methods, then expose opposing per-magnification trends hidden by pooling, and finally evaluate
+repeat precision alongside end-to-end re-detection from scratch.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_dose_v3}
+  \caption{Paired restoration-induced spacing shifts on dose-thinned 2026 raw frames pooled across 12 images (400k--800k).
+  (a,b) Mean paired shifts $\Delta_P$ (Eq.~(\ref{eq:dP0}), symmetric-log vertical scale, linear within $\pm 0.2\,\%$) with
+  95\,\% image-level $t$-intervals for (a) \texttt{Gauss128} and (b) \texttt{DTFT256} on their respective pairwise
+  supports. (c,d) Corresponding retained percentages of full-dose reference peaks. Shading marks $\pm 0.2\,\%$.}
+  \label{fig:dose}
+\end{figure}
+
+Tracking fixed full-dose reference reflections across binomially thinned 2026 frames cleanly separates
+restoration-induced spacing pull from threshold-driven selection drift, as summarized in Fig.~\ref{fig:dose} and
+Table~\ref{tab:shift}. Under the primary \texttt{Gauss128} estimator, positive bias already reaches
+$+0.24\text{--}0.26\,\%$ for \texttt{BM3D}, \texttt{N2V} and \texttt{N2N} at $p=0.03$, corresponding to $175$~pooled
+equivalent quanta px$^{-1}$, where 12-image and conservative three-position $t_2$ criteria trade borderline labels in
+Table~\ref{tab:shift}. By $p=0.001$, or roughly $5.8$~equivalent quanta px$^{-1}$ with $84\text{--}89\,\%$ peak
+retention, pooled shifts escalate to $+1.2\text{--}2.7\,\%$. Linear filters follow the exact sign of their log-power
+slope $\eta(k_0)$: Gaussian low-pass \texttt{P1} shifts spacings upward to $+0.47\,\%$ at $p=0.001$, Wiener sharpening
+\texttt{P2} pulls downward to $-0.31\,\%$, and the flat-top Bragg passband \texttt{P3} stays within $0.04\,\%$ of zero.
+
+\input{../tables/ms_table4}
+
+Pooling across 400k--800k averages over opposing per-magnification physical trends, seen in the bottom rows
+of Table~\ref{tab:shift} and detailed across all 96 cells with a linear mixed-effects model in Supplementary Table~S7.
+At $p=0.001$ under \texttt{Gauss128}, \texttt{BM3D} peaks at 800k, reaching $+4.0\,\%$ at $2.8$~quanta px$^{-1}$ where
+extreme count scarcity and $13.6$-px periods challenge $8\times8$ patch thresholding, before declining to $+1.7\,\%$ at
+400k with $10.1$~quanta px$^{-1}$. Conversely, \texttt{N2V} climbs more than fivefold from $+0.6\,\%$ at 800k to
+$+3.4\,\%$ at 400k, and still reaches $+2.35\,\%$ when trained solely on 400k frames in Supplementary Table~S10. This
+reversal occurs because higher pixel frequency at 400k---$k_{111}\approx 0.145$ versus $0.074\text{ cycles px}^{-1}$ at
+800k---places reflections on a steeper U-Net spectral roll-off while $128$-px tiles cover four times the physical area
+and incorporate more intergranular amorphous background.
+
+Beyond fixed-peak bias on known crystal grains, low-dose workflows raise two practical questions: whether denoising
+improves single-peak repeat precision, and how end-to-end calibration behaves when reflections are detected from scratch
+on restored frames. Across three independent thinning realizations, denoising fails to improve fixed-peak repeat
+precision consistently, yielding repeat standard-deviation ratios of $0.98\text{--}1.38$ relative to unprocessed
+\texttt{P0}. At the same time, only $13\text{--}14\,\%$ of full-dose reference peaks still satisfy $Q_P\geq 30$ on
+\texttt{Gauss128} restored tiles at $p=0.001$. Consequently, end-to-end scratch re-detection at $Q\geq 30$ fails with fewer than 10 valid peaks on three of twelve
+frames, including every 400k \texttt{N2V} and \texttt{N2N} micrograph. Across the nine surviving frames, net calibration
+shifts remain $\Delta K/K_{\mathrm{full}}\approx +0.9\text{--}1.1\,\%$, closely matching the $+1.1\,\%$ unprocessed
+\texttt{P0} selection drift; Supplementary Table~S9 decomposes these shifts into \texttt{P0} selection, fixed-peak
+restoration and combined re-detection-and-aggregation residuals.
+
+Low-dose restoration on conventional $128$-px Gaussian fits therefore introduces percent-level positive spacing bias
+whose magnification scaling differs qualitatively between patch-collaborative and neural denoisers, without delivering a
+consistent gain in single-peak precision or reliable scratch re-detection. To test whether this bias can be mitigated
+without discarding weak reflections, we next evaluate background-compensated estimators and decouple estimator bandwidth
+from tile size.
+
+\subsection{Estimator decoupling, retention-preserving mitigation and robustness checks}\label{sec:res-mitig}
+
+Because restoration bias may depend as strongly on readout geometry as on the denoiser itself, we evaluate local planar
+versus azimuthal radial background subtraction directly on $128$-px tiles and decouple estimator bandwidth from window
+size on a crossed $2\times2$ common support. We then verify whether visual fidelity metrics such as PSNR track
+dimensional accuracy and audit robustness against correlated scintillator noise, detector conversion and neural-network
+training choices.
+
+Testing background-compensated estimators directly on $128$-px tiles reveals how much bias can be suppressed without
+losing weak reflections, as shown in Table~\ref{tab:shift}, Fig.~\ref{fig:estimator}(a) and Supplementary Table~S8.
+Fitting a local planar pedestal via \texttt{GaussPlane128} barely lowers low-dose nonlinear bias, leaving $+2.6\,\%$
+under \texttt{BM3D} and $+1.7\,\%$ under \texttt{N2V} at $p=0.001$; unit-contrast periodogram speckle and Hann-broadened
+peak tails prevent stable plane estimation on an $11\times11$ patch. By contrast, subtracting an azimuthally pooled
+radial background prior to fitting via \texttt{GaussBgSub128} preserves full $85\text{--}93\,\%$ peak retention. It
+brings linear filters \texttt{P1}, \texttt{P2} and \texttt{P3} within $\pm 0.2\,\%$---to $+0.14\,\%$, $-0.09\,\%$ and
+$+0.09\,\%$---and cuts nonlinear \texttt{BM3D}, \texttt{N2V} and \texttt{N2N} bias roughly threefold to $+0.90\,\%$,
+$+0.60\,\%$ and $+0.35\,\%$. The residual $+0.6\text{--}0.9\,\%$ nonlinear bias reflects multiplicative transfer tilt
+across the signal mainlobe together with orientation-adaptive smoothing along lattice fringes.
+
+Switching instead to \texttt{DTFT256} reduces $p=0.001$ shifts to $+0.10\text{--}0.19\,\%$ through narrower spectral
+localization on $256$-px tiles, but lowers peak retention to $58\text{--}69\,\%$, as seen in Table~\ref{tab:shift} and
+Fig.~\ref{fig:dose}(b,d). A three-stage retention audit clarifies this trade-off: $25\,\%$ of full-dose reflections
+already fail \texttt{P0} iterative refinement on noisy $256$-px tiles compared with $6\,\%$ for \texttt{Gauss128},
+followed by $5\text{--}17\,\%$ additional loss after restoration. Moreover, the concentric weak reflections dropped by
+\texttt{DTFT256} carry nearly twice the \texttt{Gauss128} bias of surviving reflections, reaching $+5.1\,\%$ versus
+$+2.9\,\%$ under \texttt{BM3D} in Supplementary Table~S9.
+
+\input{../tables/ms_table5}
+
+Moving from \texttt{Gauss128} to \texttt{DTFT256} changes estimator footprint, tile size and the surviving peak subset
+simultaneously. Table~\ref{tab:crossed} and Fig.~\ref{fig:estimator}(b) therefore isolate estimator bandwidth from
+window size on concentric tiles using strict four-way co-retained reflections, representing $53\text{--}70\,\%$ of
+reference peaks at $p=0.001$. On this identical peak set, narrowing from \texttt{Gauss} to \texttt{DTFT} at $N=128$ and
+doubling $N$ from $128$ to $256$~px each cut bias substantially, with super-additive interactions of $+0.17\,\%$ for
+\texttt{N2V} and $+0.33\,\%$ for \texttt{BM3D}. Across all five baseline estimators on \texttt{N2V}-restored frames,
+shifts span nearly 40-fold, rising from $+0.18\,\%$ under \texttt{DTFT256} to $+6.1\text{--}6.9\,\%$ under wide-mask
+\texttt{GPA15} and \texttt{Cent15} in Fig.~\ref{fig:estimator}(a); those wide-mask estimators already exhibit up to
+$+1.4\,\%$ bias on unprocessed synthetic 400k frames.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_estimator_v3}
+  \caption{Estimator footprint, mitigation, crossed $2\times2$ design and PSNR trajectories. (a) Paired shifts on
+  \texttt{N2V}-restored 2026 frames across the five baseline estimators and radial background-levelled
+  \texttt{GaussBgSub128}. (b) Crossed $2\times2$ shifts (\texttt{Gauss}/\texttt{DTFT} $\times$ $128/256$~px) on
+  four-way common reflections at $p=0.001$ (Table~\ref{tab:crossed}). (c) Synthetic pairwise mean shift versus PSNR gain
+  (\texttt{Gauss128}, symmetric-log vertical scale) across 4 magnifications $\times$ 5 doses (markers; per-frame median
+  Spearman tests in Supplementary Table~S10), overlaid with unconfounded smoothing-strength trajectories at fixed 400k and
+  $10$~quanta px$^{-1}$ (solid curves for \texttt{P1}, \texttt{BM3D} and \texttt{N2V}).}
+  \label{fig:estimator}
+\end{figure}
+
+Critically for algorithm selection, higher image-domain PSNR does not imply smaller dimensional bias, as shown in
+Fig.~\ref{fig:estimator}(c), Supplementary Fig.~S3(b) and Table~S10. Pooling across doses creates a confounded positive
+Spearman correlation of $\rho=+0.86$, yet within fixed doses of $n=12$ cells each the rank correlation turns weak or
+negative, ranging from $\rho=-0.94$ to $+0.14$. Sweeping smoothing strength directly at fixed 400k and $10$~quanta
+px$^{-1}$ traces a backward-bending curve: past the PSNR peak, visual fidelity plateaus or dips slightly while
+\texttt{Gauss128} spacing bias climbs to $+3.8\,\%$ under \texttt{BM3D}.
+
+Physical detector-model checks confirm that percent-level positive bias is neither an artefact of white-noise thinning
+nor of gain calibration. Introducing spatially correlated scintillator blur at $\sigma_{\mathrm{PSF}}=0.6\text{--}1.0$~px
+plus readout noise at matched high-frequency equivalent quanta keeps nonlinear \texttt{Gauss128} bias positive across
+methods while reversing the 400k ranking at $6$~quanta px$^{-1}$. Because Anscombe-stabilized \texttt{BM3D} assumes
+white shot noise, correlated background roll-off drives its shift from $+0.48\,\%$ at $\sigma_{\mathrm{PSF}}=0$ to
+$+3.82\,\%$ at $\sigma_{\mathrm{PSF}}=0.6$~px, overtaking blind-spot \texttt{N2V}, which shifts from $+0.55\,\%$ to
+$+0.15\,\%$ in Supplementary Table~S4. Likewise, varying photon-transfer gain $g\in\{0.064,0.073,0.077\}$ and dark
+offset $o$ across 160 non-baseline cells changes only 15 borderline tolerance labels near $\pm 0.2\,\%$ at $p=0.03$,
+leaving all low-dose \texttt{BM3D} shifts at $+1.8\text{--}2.9\,\%$ and \texttt{N2V} shifts at $+1.2\text{--}1.8\,\%$
+robustly outside tolerance in Supplementary Table~S11.
+
+Neural-network training audits rule out overfitting or lattice memorization as drivers of the observed bias. Across
+leave-one-position-out validation, five random seeds and a $3\times3$ steps-by-channels capacity grid spanning
+$118\text{k}\text{--}1.88\text{M}$ parameters, low-dose pooled \texttt{N2V} shifts remain tightly bounded between
+$+1.0\,\%$ and $+2.4\,\%$---far outside $\pm 0.2\,\%$ in every configuration, with leave-one-position-out differing from
+transductive training by only $+0.01$ percentage points in Supplementary Table~S10. Furthermore, out-of-sample
+period-mismatch tests across $3\text{--}100$~quanta px$^{-1}$ confirm negligible prior memorization under matched-peak
+estimators and normalized directional excess, yielding $|\kappa|\leq 0.025$ for \texttt{N2V} and $|\kappa|\leq 0.044$
+for supervised \texttt{MSE} in Supplementary Fig.~S3(a).
+
+Estimator bandwidth and spatial window size thus govern low-dose bias independently, azimuthal radial background
+subtraction provides a practical retention-preserving mitigation, and PSNR cannot guard against dimensional pull. To
+explain why these factors interact even for purely isotropic transfers, we next validate our expected-spectrum mechanism
+and examine how real-frame shifts scale with peak quality $Q$.
+
+\subsection{Expected-spectrum validation and quality scaling}\label{sec:res-mech}
+
+To uncover the physical origin of restoration-induced spacing pull, we test our parameter-free expected-spectrum
+predictions of Eqs.~(\ref{eq:bg})--(\ref{eq:ep}) against controlled Monte Carlo simulations across all three linear
+filter families, demonstrate pre-deployment screening on an unfiltered micrograph, and examine how real experimental
+shifts scale with peak quality $Q$.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig6_mechanism_v3}
+  \caption{Filtered-background mechanism and linear-filter validation. (a) Controlled single-tile Monte Carlo mean shifts
+  (200 realizations, 95\,\% intervals) versus parameter-free expected-spectrum predictions (EP, Eq.~(\ref{eq:ep})) across
+  all three linear filters---\texttt{P1} Gaussian blur ($59/64$ cells in 95\,\% CI), \texttt{P2} Wiener sharpening
+  ($60/64$) and \texttt{P3} flat-top Bragg passband ($60/64$)---spanning 16 tile conditions $\times$ 4 estimator--window
+  pairs. (b,c) Real-frame per-peak \texttt{Gauss128} shifts binned by unprocessed thinned-tile $Q$ for (b) \texttt{P1} and
+  (c) \texttt{N2V}.}
+  \label{fig:mechanism}
+\end{figure}
+
+Controlled simulations under Gaussian low-pass \texttt{P1} at $\sigma=1$~px trace the window--estimator--noise coupling
+step by step to Eq.~(\ref{eq:bg}). On noise-free pure lattices without amorphous background, spacing shifts remain tiny
+at $0.008\text{--}0.061\,\%$, matching the intrinsic finite-grain coherence floor $b_{\mathrm{coh}}$ alone. Introducing
+an amorphous background causes Hann window broadening to mix sloped background power across the Bragg peak on small
+tiles, raising bias to $0.11\text{--}0.19\,\%$ at $N=64$ versus $0.01\text{--}0.04\,\%$ at $N=256$; adding shot noise
+then amplifies this sloped-background pull systematically as peak SNR falls. Across all three linear filters \texttt{P1}, \texttt{P2} and \texttt{P3} over 192 standard estimator cells, the
+parameter-free EP calculation of Eq.~(\ref{eq:ep}) places $179/192$ predictions, or $93.2\,\%$, inside 95\,\% Monte
+Carlo mean intervals. Median MC/EP ratios are $1.03$ on \texttt{P1} ($59/64$) and $1.01$ on \texttt{P2} ($60/64$), with
+$60/64$ coverage on \texttt{P3}, as shown in Fig.~\ref{fig:mechanism}(a) and Supplementary Table~S1. The five high-SNR \texttt{P1} misses deviate by at most
+$0.006$ percentage points.
+
+Whereas Eq.~(\ref{eq:ep}) is validated above under known synthetic signal and noise covariances, the closed-form scaling
+law in Eq.~(\ref{eq:bg}) provides an order-of-magnitude pre-deployment screen on real micrographs once a candidate linear
+filter's analytic slope $\eta(k_0)$ and a target peak SNR $Q_{\mathrm{th}}$ are specified alongside the measured
+unfiltered peak variance $w^2$. Applied to full-dose peak widths on an unprocessed 2026 400k micrograph without
+clean-signal truth, Eq.~(\ref{eq:bg}) estimates shifts within $\pm 0.2\,\%$ across the scanned
+$Q_{\mathrm{th}}\in\{10,30,100\}$ grid. At $N=128$ and $Q_{\mathrm{th}}=10$, it yields $+0.07\,\%$ for \texttt{P1} and
+$-0.05\,\%$ for \texttt{P2}, reaching $+0.2\,\%$ only when extrapolated down to $Q_{\mathrm{th}}\approx 1.6$, as
+summarized in Supplementary Table~S2.
+
+Stratifying real experimental reflections by unprocessed thinned-tile quality $Q$ confirms steep inverse-SNR decay
+across every restoration family, with weakest-$Q$-quintile shifts exceeding strongest-quintile shifts by
+$17\text{--}57$-fold under \texttt{Gauss128}, as shown in Fig.~\ref{fig:mechanism}(b,c). In unweighted log--log
+regressions of bin-mean shift against empirical $Q$, \texttt{P1}, \texttt{N2V} and \texttt{N2N} yield slopes of $-0.53$
+to $-0.64$, shallower than the asymptotic $-1$ exponent of $b_{\mathrm{bg}}\propto 1/Q_{\mathrm{th}}$, whereas
+\texttt{BM3D} reaches $-1.1$ owing to stronger collaborative smoothing on noisier tiles. A simplified single-tile
+forward simulation in Supplementary Table~S1 explains why fixed-slope profiles flatten: adding the $Q$-independent
+coherence floor $b_{\mathrm{coh}}$ flattens an idealized $-1.00$ slope to $-0.28$, independent grain-size spread and
+noisy-$Q$ binning yield $-0.24$, and positive covariance between grain size $L$ and $Q_{\mathrm{th}}$ partially
+re-steepens the net slope to $-0.42$. Within a fixed quality band of $32\leq Q<64$, however, lowering $p$ from $0.03$
+to $0.001$ halves the shift of fixed-kernel \texttt{P1} from $+0.12\,\%$ to $+0.06\,\%$ yet amplifies \texttt{N2V} and
+\texttt{BM3D} shifts $1.6\text{--}2.1$-fold, confirming that adaptive denoisers steepen their effective low-pass
+roll-off when surrounding tiles become noisier.
+
+The filtered-background model therefore explains linear-filter spacing bias quantitatively without free parameters and
+clarifies why adaptive denoisers amplify pull on weak reflections. Having established the analysis mechanisms, we
+finally bound the 2025 built-in camera deconvolution and assemble all quantified components into symmetric
+within-session uncertainty budgets.
+
+\subsection{Vendor processing bounds and symmetric within-session uncertainty budgets}\label{sec:res-budget}
+
+To place routine certificate comparisons on a complete metrological scale, we first bound the spacing impact of the
+built-in camera deconvolution applied to the 2025 archive. We then combine all reference, optical, processing and
+readout components into standalone budgets and test whether automated and certificate calibration factors reconcile
+under conditional versus symmetric within-session propagation.
+
+\begin{figure}[tp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_vendor}
+  \caption{Estimated 2025 vendor deconvolution transfer and matched-peak spacing shifts. (a) Effective $|H(k)|^2$ from
+  2025-to-2026 noise power-spectrum ratios: direct per-magnification curves (thin grey), magnification-pooled curves for
+  the two 2025 settings (blue, green), and high-frequency extrapolations across the Au-ring band ($k^2/k^4$ polynomials
+  dashed, exponential MTF dotted; orange). (b) Matched-peak \Au shifts (\texttt{Gauss128}) on raw 2026 frames, with
+  shading marking the conservative $\pm 0.32\,\%$ budget interval.}
+  \label{fig:vendor}
+\end{figure}
+
+Empirical 2025/2026 noise-ratio transfers for the built-in 2025 camera deconvolution reveal mid-band sharpening across
+$0.14\text{--}0.25\text{ cycles px}^{-1}$ and high-frequency roll-off above $0.30\text{ cycles px}^{-1}$, as shown in
+Fig.~\ref{fig:vendor}(a). Applying the magnification-pooled transfers alongside polynomial, exponential MTF and rational
+Pad\'e extrapolations once to the raw 2026 frames shifts matched \texttt{Gauss128} \Au spacings between $-0.314\,\%$ and
+$+0.239\,\%$ across all magnifications, as plotted in Fig.~\ref{fig:vendor}(b) and tabulated in Supplementary Table~S12.
+Rounding the maximum excursion outward establishes a conservative rectangular Type~B half-width of $\pm 0.32\,\%$, or
+$\urel=0.185\,\%$, which is far smaller than the $1.4\text{--}2.3\,\%$ certificate difference.
+
+\input{../tables/ms_table6}
+
+Combining all full-field Type~A and Type~B components on the 2025 archive yields $u_c(K_{\mathrm{auto}})=0.74\text{--}0.83\,\%$
+and GUM expanded uncertainties $\Urel(K_{\mathrm{auto}})=1.46\text{--}1.64\,\%$, closely matching Student-log 95\,\%
+half-widths of $1.46\text{--}1.70\,\%$, as detailed in Tables~\ref{tab:K} and \ref{tab:budget} and Fig.~\ref{fig:budget}(a).
+Reference uncertainty $\urel(\dref)=0.646\,\%$ dominates the full-field budget, followed by full-field CTF, fringe
+selection and vendor deconvolution. Sensitivity checks confirm that these session budgets are insensitive to small-sample
+edge cases: replacing the very small 2025 500k inter-image repeatability with its tile-bootstrap floor alters
+$\Urel$ by less than $0.01$ percentage points, and equal-position weighting on the unbalanced 2025 800k set raises
+$u_c(K)$ only from $0.78\,\%$ to $0.83\,\%$, as documented in Supplementary Sections~S3 and~S5.
+
+Extending $K$ from the full frame to a localized ROI introduces residual FOV distortion gradients and U-shaped
+single-direction anisotropy, raising GUM expanded uncertainty to $1.69\text{--}1.96\,\%$ in 2025 and
+$1.86\text{--}1.99\,\%$ across consecutive 400k--600k frames in 2026. Supplementary Table~S14 tabulates the full local
+budget and documents the classical small-$\nu$ Welch--Satterthwaite non-monotonicity at 2026 1M, where Student-log Monte
+Carlo remains strictly monotonic. On the certificate side, adding shared optical and vendor terms lifts the two-term
+values in Table~\ref{tab:K} to $1.56\text{--}1.95\,\%$ under conditional \texttt{cert+}, whereas symmetrically
+incorporating cursor quantization, high-$Q$ region selection and U-shaped single-direction anisotropy raises
+$\Urel(K_{\mathrm{cert++}})$ to $2.02\text{--}2.69\,\%$.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig8_budget_v3}
+  \caption{Session uncertainty budgets and symmetric protocol comparisons. (a) 2025 relative standard uncertainty
+  components of $K$ under conditional \texttt{cert+}, symmetric \texttt{cert++} and \texttt{auto}, with combined
+  $u_c(K)$. (b,c) Same-image-set log-ratio differences $\delta=100\ln(K_{\mathrm{auto}}/K_{\mathrm{cert}})$ for (b) 2025
+  and (c) 2026 showing \texttt{cert+} GUM, \texttt{cert++} GUM and \texttt{cert++} Student-log 95\,\% intervals,
+  \texttt{cert++} scenario envelopes (grey), and scenario counts excluding zero (\texttt{cert+ | cert++}).}
+  \label{fig:budget}
+\end{figure}
+
+\input{../tables/ms_table7}
+
+Same-image-set comparisons $\delta=100\ln(K_{\mathrm{auto}}/K_{\mathrm{cert}})$---where $d_{\mathrm{auto}}>d_{\mathrm{cert}}$
+maps to negative $\delta$ because $K\propto 1/d$---depend decisively on both small-sample
+$t_2$ tails and budget symmetry, as compiled in Table~\ref{tab:compare}, Fig.~\ref{fig:budget}(b,c) and Supplementary
+Table~S15. Under conditional \texttt{cert+}, which omits manual readout terms, 2025 Student-log 95\,\% intervals exclude
+zero at 800k and 600k while covering zero at 500k and 400k, with $24\text{--}30/30$ scenarios excluding zero. Once cursor
+quantization, high-$Q$ region selection and U-shaped single-direction anisotropy are incorporated symmetrically in
+\texttt{cert++}, with common vendor transfer cancelling in the base comparison, 95\,\% Student-log intervals cover zero
+at 800k, 500k and 400k, with $0/30$, $7/30$ and $0/30$ scenarios excluding zero. Only 600k---where manual repeatability is very small at $0.00014$~nm---remains outside zero. In 2026, consecutive 400k--600k frames show the same behaviour, with
+$0\text{--}8/10$ scenarios excluding zero under \texttt{cert++}, whereas high-magnification comparisons at 1M and 800k
+are dominated by optical-state and hysteresis scatter, with \texttt{1M$^*$} spanning $[-5.90\,\%,+2.65\,\%]$ after
+excluding the anomalous evening frame.
+
+Together, these budgets show that automated full-field calibration achieves a stable $1.5\text{--}1.6\,\%$
+within-session uncertainty dominated by the certified reference standard, whereas reconciling automated and manual
+certificate readings requires symmetric accounting for manual readout terms and heavy-tailed $t_2$ propagation.

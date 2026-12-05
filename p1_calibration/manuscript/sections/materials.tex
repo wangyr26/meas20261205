@@ -1,0 +1,58 @@
+\section{Materials and datasets}\label{sec:materials}
+
+To anchor the methodology in Section~\ref{sec:methods} directly to physical acquisition conditions, we first specify the
+microscope, certified reference material and archived micrograph sets. Pairing archived micrographs from two annual
+calibration sessions of the same microscope with their corresponding national calibration certificates removes
+day-to-day column drift from protocol comparisons. At the same time, contrasting vendor-processed 2025 exports against
+unprocessed 2026 raw count frames enables joint evaluation of built-in camera deconvolution and controlled low-dose
+restoration.
+
+\subsection{Instrument and reference material}\label{sec:instrument}
+
+All micrographs were recorded on one \TEMmodel\ in bright-field mode using a \CAMmodel\ at $2048\times2048$~px unbinned
+resolution. Across nominal magnifications $M$ of 1M, 800k, 600k, 500k and 400k, the nominal specimen pixel sizes
+$\pnom$ are $14.43$, $18.04$, $24.05$, $28.86$ and $36.08$~pm, so one certified \Au period spans $16.1$, $12.9$, $9.7$,
+$8.0$ and $6.4$~px. Embedded scale bars agree with $\pnom$ within whole-pixel rounding at or below $0.2\,\%$. Because
+continuous polycrystalline gold films lack grating-free amorphous carbon regions for direct Thon-ring fitting,
+contrast-transfer bounds are evaluated over simulated optical ranges in Section~\ref{sec:unc}.
+
+The physical length reference is \CRMclause, carrying a certified \Au interplanar spacing of $\dref=0.2322$~nm with
+expanded uncertainty $U=0.0030$~nm at $k=2$. Sputtered polycrystalline gold provides continuous azimuthal $\{111\}$
+rings well suited to simultaneous in-plane ellipticity checks \cite{Peng2015}; its certified thin-film spacing lies
+$1.4\,\%$ below unstrained bulk gold at $20\,^\circ\text{C}$, $0.2355$~nm, reflecting thin-film stress or the primary
+certification protocol. Because both certificates and our automated reanalyses share the exact same $\dref$, its
+uncertainty enters standalone session budgets for $K$ directly, cancels algebraically in same-session
+$K_{\mathrm{auto}}/K_{\mathrm{cert}}$ ratios, and is revisited in Section~\ref{sec:discussion} regarding protocol
+harmonization.
+
+\subsection{Image sets and calibration certificates}\label{sec:datasets}
+
+For both the 2025 and 2026 sessions, we reanalysed the exact 16-bit TIFF micrograph sets evaluated for the corresponding
+\NMIshort\ certificates, which were issued under \JJGreg\ in alignment with ISO~29301 \cite{ISO29301}.
+Table~\ref{tab:data} summarizes all 41 analysed frames; complete per-frame metadata and archive checks are documented in
+Supplementary Section~S3 and Table~S5.
+
+\input{../tables/ms_table1}
+
+In both sessions, micrographs were recorded across three specimen positions shared across magnifications. Following
+routine calibration practice, each certificate reports three manual spacing readings per magnification without archiving
+specific operator regions of interest or single-frame mappings. For 2025 600k and 500k and for all five 2026
+magnifications, the archive holds the exact three frames per magnification, whereas the 2025 800k and 400k archives hold
+seven and four frames from the same session without recorded three-frame subset tags. Accordingly, our experimental
+design evaluates full-field averages across all archived frames---together with exhaustive three-frame subset checks at
+800k and 400k---alongside a high-contrast localized Monte Carlo proxy, enabling robust diagnosis of systematic protocol
+differences without requiring per-frame cursor coordinates. The 2025 certificate set comprises 17 frames across
+800k--400k exported with built-in camera deconvolution settings $(\sigma,\alpha)=(1,0.59)$ at 800k and 400k and
+$(1,0.55)$ at 600k and 500k, complemented by nine auxiliary 2025 frames at 600k and 500k for repeatability and
+vendor-transfer checks. All 2025 exports underwent linear dynamic-range scaling without histogram clipping, leaving
+spatial frequencies invariant.
+
+By contrast, all 15 frames of the 2026 certificate set across 1M--400k were archived as unprocessed raw integer counts
+free of deconvolution tags and pixel saturation, directly supporting photon-transfer gain calibration and controlled
+dose thinning. Acquisition timestamps separate the 2026 archive into two stability regimes detailed in Supplementary
+Table~S5: a consecutive 16-min afternoon run across 400k--600k, and high-magnification acquisitions at 800k and 1M
+spanning magnification switches or consecutive days, including one anomalous first-day evening frame at 1M with elevated
+astigmatism. Both \NMIshort\ certificates report absolute spacing expanded uncertainties using a two-term fixed-$k=2$
+model, $U=2(u_{\mathrm{ref}}^2+s_{\mathrm{cert}}^2/3)^{1/2}$; the corresponding relative uncertainties propagated to
+the correction factor $K$ are evaluated in Section~\ref{sec:res-cert}. Together, these paired processed and raw archives
+supply the foundation for the automated readout, dose-thinning and uncertainty-propagation methods developed next.

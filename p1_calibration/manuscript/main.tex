@@ -1,0 +1,107 @@
+\documentclass[preprint,3p,times,11pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{etoolbox}
+\usepackage{microtype}
+\usepackage{xspace}
+\usepackage{xcolor}
+\usepackage{lineno}
+\usepackage[plainpages=false,pdfpagelabels,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}}
+
+\biboptions{numbers,sort&compress}
+\graphicspath{{../figures/}}
+
+\AtBeginEnvironment{tabular}{\fontsize{8}{10}\selectfont}
+
+\newcommand{\NMIfull}{a national metrology institute (NMI)}
+\newcommand{\NMIshort}{NMI}
+\newcommand{\CRMname}{a certified sputtered polycrystalline gold film}
+\newcommand{\CRMclause}{a sputtered polycrystalline gold film certified by \NMIfull}
+\newcommand{\CRMcode}{certified}
+\newcommand{\TEMmodel}{200~kV field-emission TEM}
+\newcommand{\CAMmodel}{bottom-mounted scintillator CMOS camera}
+\newcommand{\TEMcamera}{200~kV field-emission TEM, bottom-mounted scintillator CMOS camera}
+\newcommand{\JJGreg}{the applicable national TEM calibration regulation}
+
+\newcommand{\dref}{d_{\mathrm{ref}}}
+\newcommand{\dnom}{d_{\mathrm{nom}}}
+\newcommand{\pnom}{p_{\mathrm{nom}}}
+\newcommand{\En}{E_n}
+\newcommand{\urel}{u_{\mathrm{rel}}}
+\newcommand{\Urel}{U_{\mathrm{rel}}}
+\newcommand{\Au}{Au\{111\}\xspace}
+\newcommand{\dd}{\Delta d/d}
+\newcommand{\etal}{et al.}
+
+\journal{Measurement}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Image-analysis effects in lattice-based TEM magnification calibration}
+
+\author{Anonymous Authors}
+\affiliation{organization={Blinded for double-anonymized peer review}}
+
+\begin{abstract}
+Lattice-based magnification calibration links transmission electron microscope (TEM) pixels to SI-traceable lengths
+through certified crystal spacings. While hardware drift and specimen effects have been studied extensively, how
+image-analysis choices---image restoration, sub-pixel frequency localization, spatial windowing and peak
+selection---jointly bias calibrated spacings remains unquantified, particularly in low-dose cryo-EM or \emph{in situ}
+workflows. Using archived \Au micrographs behind two national calibration certificates on one 200~kV TEM alongside
+ground-truth synthetic polycrystals, we separate and quantify these coupled effects under routine full-dose and
+controlled dose-thinned conditions. Three metrological findings emerge. First, on unaltered routine calibration
+micrographs without low-dose denoising, automated full-field spacings lie $1.4\text{--}2.3\,\%$ above manual certificate
+means. Under the specified manual-readout uncertainty model, symmetric certificate budgets incorporating whole-pixel
+cursor quantization and single-direction anisotropy reconcile three of four magnifications with zero, indicating
+compatibility with protocol asymmetry rather than requiring instrument drift. Second, under low-dose binomial thinning,
+BM3D and self-supervised U-Net denoisers couple with conventional small-window Gaussian fitting to introduce
+percent-level positive spacing bias reaching up to $4\,\%$ at individual magnifications, whereas image-domain PSNR fails
+to rank dimensional bias. Third, a parameter-free expected-spectrum model predicts linear-filter pull on controlled
+tiles and estimates experimental shift magnitudes from unfiltered peak widths given the filter slope and target peak
+SNR. Subtracting an azimuthally estimated radial background before fitting cuts nonlinear bias roughly threefold without
+sacrificing peak survival.
+These findings establish actionable screening, mitigation and symmetric-budget guidelines transferable across
+quantitative TEM, cryo-EM and dimensional nanometrology.
+\end{abstract}
+
+
+\begin{keyword}
+TEM magnification calibration \sep Lattice-spacing metrology \sep Image restoration bias \sep Sub-pixel frequency estimation \sep Measurement uncertainty \sep Certified reference material
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\input{sections/introduction}
+\input{sections/materials}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusions}
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have
+appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+The reported summary results and software specification appear in this manuscript and Supplementary Material
+(Sections~S1--S6). The Python experiment code, synthetic lattice generators, derived CSV inputs, reproduction
+configurations, and anonymized table of all $9\,082$ indexed 2026 reference reflections are supplied in an anonymized
+reproducibility archive for double-anonymized peer review and will be
+archived with a permanent DOI on Zenodo upon acceptance. Raw calibration micrographs and calibration certificates cannot
+be shared publicly due to third-party data-provider confidentiality and institutional access restrictions.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used large-language-model writing assistants solely to improve
+readability and language clarity during manuscript editing. After using these tools, the authors reviewed and edited the
+content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

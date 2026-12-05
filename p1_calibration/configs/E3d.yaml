@@ -1,0 +1,21 @@
+workers: 14
+A:
+  seed: 20261116
+  filter_sigma: 1.0
+  pad: 64
+  angle: 23.0
+  contrast: 0.1
+  N_ref: 128
+  tiles: [64, 128, 256]
+  L_px: [20, 40, 80, .inf]
+  Qp: [10, 30, 100, 1000]
+  periods: [6.9, 13.6]
+  n_real: 400
+B:
+  band_halfwidth: 0.065
+  qmin_ref: 30
+  methods: [[P1, -1], [P4, -1], [N2V-self, 0], [N2N-self, 0], [P2, -1]]
+  q_edges: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 100000]
+  min_per_bin: 30
+smoke:
+  A: {tiles: [128], L_px: [40], Qp: [30], periods: [6.9], n_real: 50}

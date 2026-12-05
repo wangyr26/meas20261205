@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\newcommand{\NMIfull}{a national metrology institute (NMI)}
+\newcommand{\NMIshort}{NMI}
+\newcommand{\CRMname}{a certified sputtered polycrystalline gold film}
+\newcommand{\CRMcode}{certified}
+\newcommand{\TEMcamera}{200~kV field-emission TEM, bottom-mounted scintillator CMOS camera}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Supplementary Material\par}
+  \vspace{0.5em}
+  {\large\bfseries Image-analysis effects in lattice-based TEM magnification calibration\par}
+  \vspace{0.6em}
+  {\normalsize Anonymous Authors\par}
+\end{center}
+
+\vspace{0.5em}
+\tableofcontents
+\newpage
+
+\section{Expected-Spectrum Derivation, Validation and Pre-Deployment Screening}\label{sec:S1}
+
+\subsection{First-order derivation of the filtered-background shift}\label{sec:S1-deriv}
+Consider a radial slice of the expected Hann-windowed power spectrum $\bar{S}(k)=\mathrm{E}[S(k)]$ across an isolated Bragg reflection centered at $k_0>0$ ($\text{cycles px}^{-1}$). Before spatial filtering, write $\bar{S}_0(k) = P_{\mathrm{sig}}(k) + B_0(k)$, where $P_{\mathrm{sig}}(k) = S_0\exp[-(k-k_0)^2/(2w^2)]$ has peak signal power $S_0$, post-windowing radial variance $w^2 = w_A^2 + w_W^2$ combines intrinsic Gaussian grain-envelope variance $w_A^2 = 1/(8\pi^2 L^2)$ with Hann-window mainlobe variance $w_W^2$, and the pre-filter noise floor is locally flat ($B_0'(k_0)\approx 0$). When a smooth, isotropic zero-phase transfer $H(k)$ acts on the full frame prior to tile cropping, window convolution broadens the filtered signal envelope over $w_W^2$ while multiplying the stationary background by $|H(k)|^2$ up to $O(N^{-1})$ boundary terms:
+\begin{equation}
+  \bar{S}(k) \approx |H(k_0)|^2\left\{S_0\exp\!\left[-\frac{(k-k_0-\eta w_A^2)^2}{2w^2}\right]
+  + B_0(k_0)\bigl[1 + \eta(k-k_0)\bigr]\right\}, \qquad
+  \eta = \left.\frac{\mathrm{d}\ln|H(k)|^2}{\mathrm{d}k}\right|_{k_0}.
+  \label{eq:S-ep-slice}
+\end{equation}
+Differentiating Eq.~(\ref{eq:S-ep-slice}) with respect to $k$ at $k = k_0 + \delta k$ for $|\eta\delta k|\ll 1$ and $Q_{\mathrm{th}} = S_0/B_0(k_0) \gg |\eta|w$ gives $-(S_0/w^2)(\delta k - \eta w_A^2) + \eta B_0(k_0) \approx 0$, so $\delta k \approx \eta(w_A^2 + w^2/Q_{\mathrm{th}})$. Converting reciprocal shift to relative spacing shift via $\Delta d/d = -\delta k/k_0 + O((\delta k/k_0)^2)$ yields the closed-form scaling law in Eq.~(4) of the main manuscript. This expression assumes an isolated reflection far from DC, locally log-linear $|H(k)|^2$ across $\pm 2w$, isotropic noise within the peak patch, and high effective SNR so second-order periodogram-variance bias $O(Q_{\mathrm{th}}^{-1})$ between $\mathrm{E}[T(S)]$ and $T(\mathrm{E}[S])$ remains small.
+
+\subsection{Exact two-dimensional windowed covariance and nonlinear plug-in approximation}
+In Eq.~(5) of the main manuscript, the expected Hann-windowed power spectrum $\mathrm{E}[S(\mathbf{k})]$ on an $N\times N$ tile cropped from a larger filtered micrograph separates into a deterministic filtered-signal term and an additive filtered-noise quadratic form. In spatial-domain filtering prior to tile cropping, $H\mathbf{s}$ and $H\mathbf{n}$ are evaluated on the full $M\times M$ frame ($M=384$~px $\gg N$) before extracting the central $N\times N$ tile, avoiding periodic wrap-around across tile borders. For any zero-phase stationary filter $H(\mathbf{k})$ acting on white or spatially correlated input noise, the exact $N\times N$ windowed covariance quadratic form is governed by the $(2N-1)\times(2N-1)$ lag autocorrelation $R(\Delta\mathbf{r}) = \mathcal{F}^{-1}\{|H_{\mathrm{tot}}(\mathbf{k})|^2\}(\Delta\mathbf{r})$ weighted by the Hann-window autocorrelation, corrected for tile-mean subtraction $(\mathbf{I}-\mathbf{J})$.
+
+Because sub-pixel peak localization $T(S)$ is nonlinear in the random periodogram $S(\mathbf{k})$ (taking logarithms or solving local normal equations), $\mathrm{E}[T(S)]$ differs from the plug-in expected-spectrum evaluation $T(\mathrm{E}[S])$ by second-order Delta-method variance terms proportional to $\mathrm{Cov}(S(\mathbf{k}_1), S(\mathbf{k}_2))/\mathrm{E}[S]^2 \propto (1+2Q_{\mathrm{th}})/(1+Q_{\mathrm{th}})^2 = O(Q_{\mathrm{th}}^{-1})$ at high $Q_{\mathrm{th}}$ (cancelling to $O(Q_{\mathrm{th}}^{-2})$ by parity only for a grid-centered symmetric peak on a flat floor $\eta=0$). Table~\ref{tab:S1} quantifies this plug-in accuracy across all three linear filters (\texttt{P1} Gaussian low-pass, \texttt{P2} Wiener sharpening and \texttt{P3} flat-top Bragg passband; 192 standard estimator cells total), lists the five cells outside 95\% Monte Carlo intervals in the Round-1 \texttt{P1} benchmark, and summarizes the single-tile $Q$-slope dilution simulation. Table~\ref{tab:S2} demonstrates pre-deployment screening directly from an unfiltered full-dose 400k frame without requiring a clean ground-truth signal $\mathbf{s}$.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Extended expected-spectrum (EP) validation across \texttt{P1}, \texttt{P2} and \texttt{P3} (16 single-tile conditions $\times$ 4 standard estimators, 200 realizations per cell), audit of the 5/64 Round-1 \texttt{P1} cells outside 95\% MC intervals, and $\log|\Delta_P|$ versus $\log Q$ slope simulation.}\label{tab:S1}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Filter & EP in 95\% CI & Median $|\mathrm{MC}{-}\mathrm{EP}|$ & Max $|\mathrm{MC}{-}\mathrm{EP}|$ & \texttt{Gauss128} mean & \texttt{BgSub128} mean & \texttt{DTFT256} mean \\
+ & (cells) & (\% pt) & (\% pt) & (\%) & (\%) & (\%) \\\midrule
+P1 & 59/64 & 0.00083 & 0.00627 & +0.0476 & +0.0303 & +0.0335 \\
+P2 & 60/64 & 0.00041 & 0.00461 & ${-}$0.0333 & ${-}$0.0214 & ${-}$0.0234 \\
+P3 & 60/64 & 0.00003 & 0.00334 & ${-}$0.0007 & +0.0103 & 0.0000 \\
+\midrule\multicolumn{7}{@{}l}{\textbf{Five Round-1 \texttt{P1} cells outside 95\% MC intervals} ($|\mathrm{MC}-\mathrm{EP}| \le 0.0063$ percentage points):} \\
+\multicolumn{7}{@{}l}{Cond.\ 2 ($D=6.9$~px, $L=40$~px, $Q=100$, $\sigma_{\mathrm{corr}}=0.0$~px, \texttt{dtft256}): MC $+0.0656\%$ ($\pm0.0019\%$) vs EP $+0.0633\%$} \\
+\multicolumn{7}{@{}l}{Cond.\ 8 ($D=13.6$~px, $L=40$~px, $Q=30$, $\sigma_{\mathrm{corr}}=0.0$~px, \texttt{dtft256}): MC $+0.0694\%$ ($\pm0.0038\%$) vs EP $+0.0653\%$} \\
+\multicolumn{7}{@{}l}{Cond.\ 9 ($D=13.6$~px, $L=40$~px, $Q=30$, $\sigma_{\mathrm{corr}}=0.7$~px, \texttt{dtft128}): MC $+0.0766\%$ ($\pm0.0052\%$) vs EP $+0.0704\%$} \\
+\multicolumn{7}{@{}l}{Cond.\ 9 ($D=13.6$~px, $L=40$~px, $Q=30$, $\sigma_{\mathrm{corr}}=0.7$~px, \texttt{dtft256}): MC $+0.0714\%$ ($\pm0.0046\%$) vs EP $+0.0653\%$} \\
+\multicolumn{7}{@{}l}{Cond.\ 9 ($D=13.6$~px, $L=40$~px, $Q=30$, $\sigma_{\mathrm{corr}}=0.7$~px, \texttt{gauss256}): MC $+0.0735\%$ ($\pm0.0033\%$) vs EP $+0.0700\%$} \\
+\midrule\multicolumn{7}{@{}l}{\textbf{Single-tile $\log|\Delta_P|$ vs $\log Q$ slope simulation} (4\,000 simulated reflections, \texttt{P1} $\sigma=1$~px):} \\
+\multicolumn{4}{@{}l}{Scenario: \texttt{infinite L true Q} (15 bins)} & \multicolumn{3}{r}{Fitted log--log slope $= ${-}$1.002$} \\
+\multicolumn{4}{@{}l}{Scenario: \texttt{fixed L true Q} (15 bins)} & \multicolumn{3}{r}{Fitted log--log slope $= ${-}$0.284$} \\
+\multicolumn{4}{@{}l}{Scenario: \texttt{fixed L noisy Qemp} (17 bins)} & \multicolumn{3}{r}{Fitted log--log slope $= ${-}$0.274$} \\
+\multicolumn{4}{@{}l}{Scenario: \texttt{variable L independent Qemp} (17 bins)} & \multicolumn{3}{r}{Fitted log--log slope $= ${-}$0.243$} \\
+\multicolumn{4}{@{}l}{Scenario: \texttt{variable L noisy Qemp} (18 bins)} & \multicolumn{3}{r}{Fitted log--log slope $= ${-}$0.423$} \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Pre-deployment screening worked example via Eq.~(4) on one unfiltered full-dose 2026 400k frame ($k_0 = 0.1441\text{ cyc px}^{-1}$), estimating shift magnitudes from empirical median peak width $w^2$ given candidate filter log-power slopes $\eta(k_0)$ and target peak SNR $Q_{\mathrm{th}}$ without requiring clean signal $\mathbf{s}$.}\label{tab:S2}
+\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{3.0pt}\begin{tabular}{@{}rrlrrrrc@{}}\toprule
+Tile $N$ & Measured $w^2$ & Candidate filter & $\eta(k_0)$ & Target $Q_{\mathrm{th}}=10$ & $Q_{\mathrm{th}}=30$ & $Q_{\mathrm{th}}=100$ & Flag ($>0.2\%$ at $Q=10$) \\
+(px) & ($\text{cyc}^2\,\text{px}^{-2}$) & & ($\text{cyc}^{-1}\,\text{px}$) & (\%) & (\%) & (\%) & \\\midrule
+128 & 0.000030 & \texttt{P1-gauss-s1} & ${-}$11.38 & +0.072 & +0.056 & +0.050 & no \\
+128 & 0.000030 & \texttt{P2-wiener} & +7.17 & ${-}$0.045 & ${-}$0.035 & ${-}$0.032 & no \\
+128 & 0.000030 & \texttt{P3-flat-passband} & 0.00 & 0.000 & 0.000 & 0.000 & no \\
+256 & 0.000011 & \texttt{P1-gauss-s1} & ${-}$11.38 & +0.044 & +0.039 & +0.037 & no \\
+256 & 0.000011 & \texttt{P2-wiener} & +7.17 & ${-}$0.028 & ${-}$0.024 & ${-}$0.023 & no \\
+256 & 0.000011 & \texttt{P3-flat-passband} & 0.00 & 0.000 & 0.000 & 0.000 & no \\
+\bottomrule\end{tabular}}\end{table}
+\newpage
+\section{Detector Noise Calibration, Radial NPS Flatness and Correlated Scintillator Noise}\label{sec:S2}
+
+Figure~\ref{fig:S1} and Table~\ref{tab:S3} document the empirical radial noise power spectrum (NPS) of the 15 unprocessed 2026 frames and the high-frequency variance-to-mean ratio (VMR) across all binomial retention fractions $p\in\{1, 0.1, 0.03, 0.01, 0.003, 0.001\}$. Over $0.30$--$0.50\text{ cycles px}^{-1}$, the pooled normalized radial NPS has a peak-to-valley span of $1.98\%$ (maximum deviation $1.03\%$ from unity; per-magnification peak-to-valley spans $3.56\%$--$5.17\%$). Across all thinned series ($p\leq 0.1$), pooled median high-frequency VMR lies within $0.997$--$1.005$.
+
+To assess sensitivity when true low-exposure scintillator blur preserves spatial noise correlations across pixels, Table~\ref{tab:S4} compares independent Poisson shot noise ($\sigma_{\mathrm{PSF}}=0$) against synthetic micrographs convolved with Gaussian scintillator point-spread functions ($\sigma_{\mathrm{PSF}}\in\{0.6, 1.0\}$~px) plus weak readout noise ($\sigma_{\mathrm{read}}=0.3$~quanta) matched to the exact same high-frequency equivalent-quantum targets ($6$ and $30$~eq.\ quanta px$^{-1}$, verified within $\leq 1.24\%$ across all 48 cells). Note two physical regimes in this matched high-frequency design: first, PSF blur simultaneously attenuates clean Bragg signal contrast and correlates low-frequency background noise (at 400k and $6$~eq.\ quanta px$^{-1}$ under non-zero PSF, zero paired reflections pass bilateral $Q\geq 30$ gating, so reported shifts characterize geometrically refined low-$Q$ peaks, where white-noise-calibrated \texttt{BM3D} rises above \texttt{N2V}); second, at $\sigma_{\mathrm{PSF}}=1.0$~px, Gaussian PSF power in $0.42$--$0.50\text{ cycles px}^{-1}$ rolls off strongly, so the additive white readout floor contributes $>99\%$ of the matched high-frequency annulus power (versus $21\%$--$47\%$ at $\sigma_{\mathrm{PSF}}=0.6$~px).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig_s1_nps_vmr}
+\caption{Detector noise characterization on the 15 raw 2026 frames. (a) Median azimuthally averaged radial NPS on flat 128-px tiles normalized to $0.42$--$0.50\text{ cycles px}^{-1}$. (b) High-frequency variance-to-mean ratio across all binomial retention fractions $p$.}\label{fig:S1}
+\end{figure}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{High-frequency radial NPS flatness ($0.30$--$0.50\text{ cyc px}^{-1}$) and pooled VMR across binomial retention fractions $p$ on the 15 raw 2026 micrographs (dark-pixel $0.01$th percentiles: $16, 86, 123, 199, 344$~counts at 1M--400k).}\label{tab:S3}
+\begin{tabular}{@{}lrrrr|lrrrr@{}}\toprule
+NPS group & $n_{\mathrm{img}}$ & Min & Max & P--P (\%) & Thinning $p$ & Median VMR & Mean VMR & 95\% CI lo & 95\% CI hi \\\midrule
+pooled & 15 & 0.990 & 1.009 & 1.98 & 1.0 & 1.057 & 1.187 & 0.975 & 1.399 \\
+1000 & 3 & 0.973 & 1.009 & 3.56 & 0.1 & 1.005 & 1.019 & 0.997 & 1.040 \\
+800 & 3 & 0.973 & 1.012 & 3.93 & 0.03 & 1.003 & 1.005 & 0.998 & 1.013 \\
+600 & 3 & 0.974 & 1.017 & 4.31 & 0.01 & 1.002 & 1.004 & 0.999 & 1.008 \\
+500 & 3 & 0.966 & 1.018 & 5.17 & 0.003 & 0.997 & 0.998 & 0.995 & 1.000 \\
+400 & 3 & 0.988 & 1.036 & 4.86 & 0.001 & 1.000 & 0.999 & 0.997 & 1.001 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Scintillator PSF-correlated noise versus independent Poisson noise on synthetic polycrystals at matched high-frequency equivalent quanta ($\sigma_{\mathrm{PSF}}\in\{0, 0.6, 1.0\}$~px, 4 frames $\times$ 2 seeds per cell).}\label{tab:S4}
+{\setlength{\tabcolsep}{3.0pt}\begin{tabular}{@{}rrrcrrrrrr@{}}\toprule
+$M$ & Dose & $\sigma_{\mathrm{PSF}}$ & Mean $Q_{P0}$ & \texttt{P1} (\texttt{G128}) & \texttt{BM3D} (\texttt{G128}) & \texttt{BM3D} (\texttt{BgSub}) & \texttt{BM3D} (\texttt{D256}) & \texttt{N2V} (\texttt{G128}) & \texttt{N2N} (\texttt{G128}) \\
+ & (eq.\ q/px) & (px) & (\texttt{G128}) & (\%) & (\%) & (\%) & (\%) & (\%) & (\%) \\\midrule
+800k & 6 & 0.0 & 32.6 & +0.04 & +0.28 & +0.13 & +0.09 & +0.07 & +0.07 \\
+800k & 6 & 0.6 & 11.4 & +0.18 & +2.03 & +0.29 & +0.21 & +0.04 & +0.47 \\
+800k & 6 & 1.0 & 8.5 & +0.31 & +4.04 & +1.13 & +0.24 & +0.14 & +1.03 \\
+800k & 30 & 0.0 & 54.3 & +0.03 & +0.03 & +0.02 & +0.02 & +0.02 & +0.02 \\
+800k & 30 & 0.6 & 23.7 & +0.07 & +0.74 & +0.30 & +0.08 & +0.02 & +0.18 \\
+800k & 30 & 1.0 & 15.3 & +0.09 & +1.35 & +0.26 & +0.16 & +0.02 & +0.31 \\
+400k & 6 & 0.0 & 16.2 & +0.18 & +0.48 & +0.16 & +0.11 & +0.55 & +0.53 \\
+400k & 6 & 0.6$^{\dagger}$ & 4.0 & +0.68 & +3.82 & +0.64 & +0.09 & +0.15 & +1.10 \\
+400k & 6 & 1.0$^{\dagger}$ & 3.2 & +0.71 & +4.81 & +1.17 & +0.55 & +0.44 & +1.34 \\
+400k & 30 & 0.0 & 44.6 & +0.07 & +0.11 & +0.07 & +0.07 & +0.13 & +0.14 \\
+400k & 30 & 0.6 & 10.5 & +0.39 & +1.77 & +0.63 & +0.23 & +0.07 & +1.14 \\
+400k & 30 & 1.0 & 6.0 & +0.48 & +4.20 & +0.72 & +0.22 & +0.12 & +0.64 \\
+\midrule\multicolumn{10}{@{}l}{\textbf{Matched empirical $Q_{P0}$-bin check at $6$~eq.\ q/px} (\texttt{Gauss128}, values for $\sigma_{\mathrm{PSF}} = 0\,/\,0.6\,/\,1.0$~px):} \\
+\multicolumn{10}{@{}l}{800k, $Q_{P0}\in[15, 30)$: \texttt{BM3D} +0.19 / +0.87 / +1.06\%; \texttt{N2V} +0.10 / +0.03 / +0.04\%; \texttt{N2N} +0.11 / +0.50 / +0.93\%} \\
+\multicolumn{10}{@{}l}{400k, $Q_{P0}\in[0, 15)$: \texttt{BM3D} +0.68 / +3.85 / +4.79\%; \texttt{N2V} +0.78 / +0.15 / +0.45\%; \texttt{N2N} +0.77 / +1.11 / +1.34\%} \\
+\bottomrule\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\scriptsize $^{\dagger}$At 400k and $6$~eq.\ quanta px$^{-1}$ with $\sigma_{\mathrm{PSF}}\in\{0.6,1.0\}$~px, zero paired peaks pass bilateral $Q\geq 30$; values reflect geometrically refined weak peaks.}\end{table}
+\newpage
+\section{Archive Audit, Scale-Free \texorpdfstring{\{200\}/\{111\}}{(200)/(111)} Checks and Protocol Diagnostics}\label{sec:S3}
+
+Table~\ref{tab:S5} lists all 41 archived 16-bit TIFF micrographs audited in this study, including extreme pixel counts, isotropic \texttt{Gauss128} spacings, tile-cluster bootstrap standard errors, single-frame anisotropy $\varepsilon$, field-of-view linear gradients $(g_x, g_y)$ and anisotropy-corrected \texttt{DTFT256} $d_{200}/d_{111}$ ring ratios compared against the strain-free fcc value $\sqrt{3}/2 = 0.866025$. TIFF XML header inspection confirms consistent single-pass built-in deconvolution across all 17 frames of the 2025 certificate set, and 2025 linear min--max export scaling maps $1$--$2$ extreme pixels per frame to $0$ or $65\,535$ ($n_0=2$ on row~13, $n_0=n_{65535}=1$ on all other 2025 frames, zero histogram clipping), leaving spatial frequencies invariant, whereas all 15 frames of 2026 retain raw integer counts ($n_0=n_{65535}=0$). Acquisition timestamps further separate the 2026 frames into a consecutive 16-min afternoon run at 400k--600k, a two-day run at 1M (with an anomalous first-day evening frame at row~20), and 800k frames bracketing magnification switches before and after the 400k--600k run. Comparing narrow-band estimators at $Q\geq 30$ separates fixed-window estimator agreement from tile-size effects: within fixed 128-px tiles, \texttt{DTFT128} agrees with \texttt{Gauss128} within $-0.070\%$ to $+0.011\%$ in 2025 and $-0.049\%$ to $-0.009\%$ in 2026 (supporting the $\pm 0.07\%$ same-window budget term), and within fixed 256-px tiles \texttt{DTFT256} agrees with \texttt{Gauss256} within $-0.028\%$ to $-0.001\%$; changing both tile size and estimator simultaneously from \texttt{Gauss128} to \texttt{DTFT256} shifts $d_{\mathrm{auto}}$ by $-0.105\%$ to $+0.186\%$ in 2025, $-0.009\%$ to $+0.155\%$ across 2026 400k--800k, and $+0.739\%$ at 2026 1M where 128-px tiles span only $\approx 8$ lattice periods. Figure~\ref{fig:S2} and Table~\ref{tab:S6} report the continuous $Q_{\min}$ threshold scans, whole-pixel cursor quantization over a 10-fringe span, and band/KDE/bootstrap/position-weighting sensitivity checks (including equal-position weighting on the unbalanced 2025 800k set, where Position~3 contributes 5 of 7 frames: equal-position weighting shifts the 800k mean by $-0.10\%$ and raises $u_{\mathrm{rep}}$ from $0.174\%$ to $0.340\%$, raising full-field $u_c(K)$ modestly from $0.78\%$ to $0.83\%$).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig_s2_q_curves}
+\caption{Continuous quality-threshold response $d_{\mathrm{auto}}(Q_{\min})$ relative to $Q_{\min}=30$ across $Q_{\min}\in[15,500]$ on (a) the 2026 raw frames (400k--800k mean) and (b) CTF-modulated synthetic polycrystals. Each plotted point averages magnifications within 400k--800k retaining $\geq 10$ accepted peaks and requires at least three valid magnifications (in (b), $N=128$ curves terminate at $Q_{\min}=150$ and \texttt{DTFT256} extends to $Q_{\min}=300$ across 400k--600k).}\label{fig:S2}
+\end{figure}
+
+{\scriptsize\setlength{\tabcolsep}{2.8pt}
+\begin{longtable}{@{}rllrrrrrccrr@{}}
+\caption{Complete 41-frame archive audit: extreme-pixel counts, per-frame isotropic spacings, FOV gradients and scale-free $d_{200}/d_{111}$ ring checks ($\text{fcc theory} = 0.866025$).}\label{tab:S5}\\
+\toprule \# & Role & $M$ & Pos & $n_0$ & $n_{65535}$ & $d_{\mathrm{iso}}$ (nm) & $\mathrm{SE}_{\mathrm{boot}}$ (\%) & $\varepsilon$ (\%) & $g_x, g_y$ (\%) & $d_{200}/d_{111}$ & $\Delta_{\mathrm{fcc}}$ (\%) \\\midrule\endfirsthead
+\toprule \# & Role & $M$ & Pos & $n_0$ & $n_{65535}$ & $d_{\mathrm{iso}}$ (nm) & $\mathrm{SE}_{\mathrm{boot}}$ (\%) & $\varepsilon$ (\%) & $g_x, g_y$ (\%) & $d_{200}/d_{111}$ & $\Delta_{\mathrm{fcc}}$ (\%) \\\midrule\endhead
+\bottomrule\endfoot
+1 & cert25 & 800k & 1 & 1 & 1 & 0.24546 & 0.16 & 1.07 & ${-}$0.1, +0.6 & 0.8796 & +1.56 \\
+2 & cert25 & 800k & 2 & 1 & 1 & 0.24267 & 0.12 & 0.39 & +1.6, +0.2 & 0.8759 & +1.14 \\
+3 & cert25 & 800k & 3 & 1 & 1 & 0.24417 & 0.17 & 0.86 & +0.6, +2.0 & 0.8760 & +1.15 \\
+4 & cert25 & 800k & 3 & 1 & 1 & 0.24344 & 0.21 & 1.02 & +2.1, +4.2 & 0.8839 & +2.06 \\
+5 & cert25 & 800k & 3 & 1 & 1 & 0.24516 & 0.17 & 0.75 & ${-}$0.9, +1.0 & 0.8726 & +0.76 \\
+6 & cert25 & 800k & 3 & 1 & 1 & 0.24573 & 0.14 & 0.84 & +0.3, +0.1 & 0.8667 & +0.08 \\
+7 & cert25 & 800k & 3 & 1 & 1 & 0.24489 & 0.17 & 0.82 & +1.9, +1.4 & 0.8782 & +1.40 \\
+8 & cert25 & 600k & 1 & 1 & 1 & 0.25498 & 0.13 & 0.58 & +0.1, +0.5 & 0.8655 & ${-}$0.06 \\
+9 & cert25 & 600k & 2 & 1 & 1 & 0.25447 & 0.10 & 0.84 & ${-}$0.6, +0.2 & 0.8709 & +0.56 \\
+10 & cert25 & 600k & 3 & 1 & 1 & 0.25542 & 0.06 & 0.64 & ${-}$0.2, ${-}$0.2 & 0.8685 & +0.29 \\
+11 & cert25 & 500k & 1 & 1 & 1 & 0.25151 & 0.07 & 0.79 & ${-}$0.6, ${-}$0.1 & 0.8664 & +0.05 \\
+12 & cert25 & 500k & 2 & 1 & 1 & 0.25150 & 0.08 & 0.46 & ${-}$1.2, ${-}$1.0 & 0.8765 & +1.21 \\
+13 & cert25 & 500k & 3 & 2 & 1 & 0.25155 & 0.07 & 0.31 & ${-}$0.8, ${-}$0.3 & 0.8829 & +1.95 \\
+14 & cert25 & 400k & 1 & 1 & 1 & 0.24652 & 0.45 & --- & --- & --- & --- \\
+15 & cert25 & 400k & 2 & 1 & 1 & 0.24698 & 0.11 & 0.64 & +0.7, +1.1 & 0.8715 & +0.64 \\
+16 & cert25 & 400k & 3 & 1 & 1 & 0.24838 & 0.10 & 0.63 & 0.0, ${-}$0.6 & 0.8717 & +0.66 \\
+17 & cert25 & 400k & 3 & 1 & 1 & 0.24822 & 0.10 & 0.70 & +1.1, ${-}$0.6 & 0.8642 & ${-}$0.21 \\
+18 & cert26 & 1M & 1 & 0 & 0 & 0.23563 & 0.14 & 1.95 & +1.3, +1.8 & 0.8750 & +1.04 \\
+19 & cert26 & 1M & 2 & 0 & 0 & 0.23533 & 0.12 & 1.16 & ${-}$1.9, ${-}$0.1 & 0.8905 & +2.83 \\
+20 & cert26 & 1M & 3 & 0 & 0 & 0.22236 & 0.13 & 3.13 & +0.4, +0.3 & 0.8744 & +0.97 \\
+21 & cert26 & 800k & 1 & 0 & 0 & 0.23675 & 0.13 & 1.23 & +1.2, +0.1 & 0.8845 & +2.14 \\
+22 & cert26 & 800k & 2 & 0 & 0 & 0.24458 & 0.12 & 1.21 & +1.5, ${-}$0.5 & 0.8705 & +0.52 \\
+23 & cert26 & 800k & 3 & 0 & 0 & 0.24819 & 0.13 & 1.25 & ${-}$0.2, +0.4 & 0.8774 & +1.31 \\
+24 & cert26 & 600k & 1 & 0 & 0 & 0.25655 & 0.12 & 0.31 & +0.6, +1.0 & 0.8725 & +0.75 \\
+25 & cert26 & 600k & 2 & 0 & 0 & 0.25595 & 0.11 & 0.27 & +1.1, +1.6 & 0.8717 & +0.66 \\
+26 & cert26 & 600k & 3 & 0 & 0 & 0.25916 & 0.09 & 1.13 & ${-}$0.5, ${-}$0.1 & 0.8742 & +0.94 \\
+27 & cert26 & 500k & 1 & 0 & 0 & 0.25540 & 0.12 & 0.93 & +1.5, +1.3 & 0.8696 & +0.41 \\
+28 & cert26 & 500k & 2 & 0 & 0 & 0.25334 & 0.10 & 0.58 & +0.3, +1.9 & 0.8745 & +0.98 \\
+29 & cert26 & 500k & 3 & 0 & 0 & 0.25668 & 0.10 & 0.81 & ${-}$0.1, ${-}$1.1 & 0.8708 & +0.55 \\
+30 & cert26 & 400k & 1 & 0 & 0 & 0.25099 & 0.10 & 0.58 & +0.5, +0.5 & 0.8748 & +1.01 \\
+31 & cert26 & 400k & 2 & 0 & 0 & 0.25016 & 0.11 & 0.57 & +1.4, +1.2 & 0.8754 & +1.08 \\
+32 & cert26 & 400k & 3 & 0 & 0 & 0.25262 & 0.09 & 0.51 & +0.7, +0.1 & 0.8711 & +0.59 \\
+33 & extra25 & 600k & 1 & 1 & 1 & 0.25471 & 0.21 & --- & --- & 0.8890 & +2.66 \\
+34 & extra25 & 600k & 1 & 1 & 1 & 0.25374 & 0.23 & 0.99 & +0.1, +0.4 & 0.8792 & +1.52 \\
+35 & extra25 & 600k & 2 & 1 & 1 & 0.25515 & 0.10 & 0.44 & ${-}$0.1, +1.3 & 0.8824 & +1.90 \\
+36 & extra25 & 600k & 3 & 1 & 1 & 0.25560 & 0.12 & 0.58 & ${-}$0.4, +0.9 & 0.8671 & +0.13 \\
+37 & extra25 & 600k & 3 & 1 & 1 & 0.25368 & 0.14 & 1.19 & ${-}$0.1, +0.3 & 0.8821 & +1.85 \\
+38 & extra25 & 500k & 1 & 1 & 1 & 0.25440 & 0.17 & 0.70 & 0.0, +0.3 & 0.8764 & +1.20 \\
+39 & extra25 & 500k & 2 & 1 & 1 & 0.25288 & 0.08 & 0.48 & +0.7, +0.6 & 0.8785 & +1.44 \\
+40 & extra25 & 500k & 3 & 1 & 1 & 0.25285 & 0.15 & 1.13 & +0.5, 0.0 & 0.8773 & +1.30 \\
+41 & extra25 & 500k & 3 & 1 & 1 & 0.25208 & 0.14 & 1.34 & +0.4, +0.7 & 0.8810 & +1.73 \\
+\end{longtable}}
+\par\vspace{-0.4em}{\scriptsize\noindent Note: Single-frame $\varepsilon$ and $(g_x,g_y)$ require $\geq 15$ azimuthally distributed reflections (\texttt{---}: sparse single-frame support; magnification-level fits pool all frames jointly). Row~14 (2025 400k, Pos~1) contains 6 accepted reflections under the frozen pipeline (5 under single-frame re-indexing) and is evaluated within the magnification-level joint fit; excluding it alters the 2025 400k mean by $<0.07\%$.\par}\medskip
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Summary of real- versus synthetic-image $Q$-threshold adjudication ($Q_{\min}=300$ vs $30$), 10-fringe whole-pixel cursor quantization on 2025 frames, and protocol hyperparameter/bootstrap checks.}\label{tab:S6}
+\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{2.2pt}\begin{tabular}{@{}llrrrrr|lrrrr@{}}\toprule
+\multicolumn{7}{@{}l|}{\textbf{A. $Q\geq 300$ vs $Q\geq 30$ shift (\%)} (\texttt{---}: sparse support)} & \multicolumn{5}{l}{\textbf{B. 2025 10-fringe cursor quantization \& hyperparams}} \\
+Set & $M$ & \texttt{G128} & Spat.\ fix & Whiten & \texttt{BgSub} & \texttt{D256} & $M$ (2025) & $10D$ (px) & $1$~px (\%) & Cert.\ pct.\ (inw.\ $1$~px) & Boot 200/2000 SE \\\midrule
+cert25 & 800k & ${-}$0.30 & ${-}$0.44 & ${-}$0.06 & ${-}$0.23 & ${-}$0.30 & 800k & 135.6 & 0.74 & 59.3\% & 0.165/0.164 \\
+cert25 & 600k & ${-}$0.64 & ${-}$0.63 & ${-}$0.50 & ${-}$0.61 & ${-}$0.22 & 600k & 106.0 & 0.94 & 2.3\% & 0.101/0.101 \\
+cert25 & 500k & +0.11 & +0.10 & +0.13 & +0.13 & ${-}$0.26 & 500k & 87.2 & 1.15 & 14.7\% & 0.071/0.072 \\
+cert25 & 400k & --- & --- & --- & --- & --- & 400k & 68.6 & 1.46 & 39.2\% & 0.190/0.183 \\
+cert26 & 800k & ${-}$0.88 & ${-}$0.86 & ${-}$0.65 & ${-}$0.82 & ${-}$0.97 &  & & & &  \\
+cert26 & 600k & ${-}$0.70 & ${-}$0.70 & ${-}$0.55 & ${-}$0.67 & ${-}$0.79 &  & & & &  \\
+cert26 & 500k & ${-}$0.68 & ${-}$0.72 & ${-}$0.57 & ${-}$0.65 & ${-}$0.56 &  & & & &  \\
+cert26 & 400k & ${-}$0.82 & ${-}$0.86 & ${-}$0.78 & ${-}$0.79 & ${-}$0.46 &  & & & &  \\
+syn-ctf & 800k & --- & --- & --- & --- & --- &  & & & &  \\
+syn-ctf & 600k & --- & --- & --- & --- & +0.03 &  & & & &  \\
+syn-ctf & 500k & --- & --- & --- & --- & +0.01 &  & & & &  \\
+syn-ctf & 400k & +0.16 & +0.14 & +0.15 & +0.16 & +0.10 &  & & & &  \\
+\bottomrule\end{tabular}}\end{table}
+\newpage
+\section{Per-Magnification Restoration Shifts, Mitigation, End-to-End \texorpdfstring{$K$}{K} and Network Audits}\label{sec:S4}
+
+This section provides the complete breakdown underlying Sections~4.2 and~4.3 of the main text:
+\begin{itemize}
+  \item \textbf{Table~\ref{tab:S7}}: Per-magnification paired shifts across 800k--400k at $p=0.03$ and $0.001$ alongside Linear Mixed-Effects Model (LMM) fixed-magnification estimates and position intraclass correlations ($\mathrm{ICC}_{\mathrm{pos}}$). In a 140-cell pairwise reproduction check against Round~1, classical shifts match within $1.2\times 10^{-5}$ percentage points and non-deterministic GPU retraining of seeds $0,1$ agrees within $\leq 0.073$ percentage points pooled ($\leq 0.233$ percentage points per magnification, changing 1 of 40 per-magnification tolerance labels: 800k \texttt{N2N}/\texttt{DTFT256} at $p=0.001$, $[-0.219\%, -0.068\%]$).
+  \item \textbf{Table~\ref{tab:S8}}: Full mitigation ablation comparing \texttt{Gauss128}, \texttt{GaussPlane128} ($11\times 11$ 2D planar pedestal), \texttt{GaussRadialPlane128} (1D radial-slope pedestal), \texttt{GaussBgSub128} (additive radial background levelling) and \texttt{DTFT256}, including per-magnification shifts at $p=0.001$.
+  \item \textbf{Table~\ref{tab:S9}}: End-to-end scratch re-detection shift $\Delta K/K_{\mathrm{full}} = 100(d_{\mathrm{full}}/d_P - 1)\%$ decomposed additively on a common $d_{\mathrm{full}}$ denominator into \texttt{P0} selection drift, equal-weighted fixed-peak restoration shift and a combined re-detection-and-aggregation residual, together with 3-stage retention breakdown (separating \texttt{P0} refinement loss, restoration loss/rescue and additional $Q_P\geq 30$ gating), shifts on the weak peaks dropped by \texttt{DTFT256}, within-image $Q$-weighting sensitivity, and synthetic \texttt{P0} absolute versus restored total biases.
+  \item \textbf{Figure~\ref{fig:S3} and Table~\ref{tab:S10}}: U-Net architecture parameters, 5-seed variability, single-mag versus 12-frame joint training, leave-one-position-out (LOPO) generalization, training steps $\times$ channel capacity grid, out-of-sample period-mismatch prior-pull $\kappa$ curves, and exact permutation Spearman tests on the 60-cell synthetic PSNR grid.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig_s3_prior_psnr}
+\caption{Network period-mismatch prior-pull and fixed-condition PSNR scans. (a) Out-of-sample prior-pull coefficient $\kappa$ across $3$--$100$~quanta px$^{-1}$ comparing self-supervised \texttt{N2V} and supervised \texttt{MSE} under cross-magnification ($13.58\to 6.94$~px) and within-magnification ($+5\%$) period mismatch. (b) Unconfounded fixed-400k, $10$~eq.\ quanta px$^{-1}$ smoothing-strength scan.}\label{fig:S3}
+\end{figure}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Per-magnification paired shifts (\%) at $p=0.03$ and $0.001$ (400k--800k) and linear mixed-effects model (magnification fixed, specimen position random) summary at $p=0.001$.}\label{tab:S7}
+{\setlength{\tabcolsep}{2.8pt}\begin{tabular}{@{}lllrrrr|rrrr@{}}\toprule
+$p$ & Method & Est. & 800k & 600k & 500k & 400k & LMM mean & LMM 95\% CI & $\sigma_{\mathrm{pos}}$ & $\mathrm{ICC}_{\mathrm{pos}}$ \\\midrule
+0.03 & P4 & \texttt{gauss128} & +0.20 & +0.21 & +0.26 & +0.36 & +0.26 & [+0.22, +0.30] & 0.015 & 0.09 \\
+0.03 & P4 & \texttt{bgsub128} & +0.13 & +0.12 & +0.17 & +0.18 & +0.15 & [+0.09, +0.21] & 0.019 & 0.32 \\
+0.03 & P4 & \texttt{dtft256} & +0.08 & +0.05 & +0.07 & +0.08 & +0.07 & [+0.06, +0.09] & 0.000 & 0.00 \\
+0.03 & N2V & \texttt{gauss128} & +0.12 & +0.22 & +0.25 & +0.39 & +0.25 & [+0.23, +0.26] & 0.000 & 0.00 \\
+0.03 & N2V & \texttt{bgsub128} & +0.08 & +0.17 & +0.18 & +0.25 & +0.17 & [+0.16, +0.18] & 0.000 & 0.00 \\
+0.03 & N2V & \texttt{dtft256} & +0.05 & +0.07 & +0.09 & +0.12 & +0.08 & [+0.07, +0.09] & 0.005 & 0.40 \\
+0.001 & P1 & \texttt{gauss128} & +0.28 & +0.40 & +0.52 & +0.69 & +0.47 & [+0.42, +0.52] & 0.020 & 0.08 \\
+0.001 & P1 & \texttt{bgsub128} & +0.10 & +0.12 & +0.15 & +0.21 & +0.14 & [+0.13, +0.16] & 0.007 & 0.14 \\
+0.001 & P1 & \texttt{dtft256} & +0.04 & +0.05 & +0.05 & +0.06 & +0.05 & [+0.04, +0.06] & 0.004 & 0.32 \\
+0.001 & P4 & \texttt{gauss128} & +3.98 & +2.85 & +2.31 & +1.67 & +2.70 & [+1.61, +3.79] & 0.369 & 0.38 \\
+0.001 & P4 & \texttt{bgsub128} & +1.79 & +0.65 & +0.70 & +0.45 & +0.90 & [+0.79, +1.01] & 0.000 & 0.00 \\
+0.001 & P4 & \texttt{dtft256} & +0.33 & +0.18 & +0.17 & +0.10 & +0.19 & [+0.17, +0.22] & 0.000 & 0.00 \\
+0.001 & N2V & \texttt{gauss128} & +0.51 & +1.17 & +2.07 & +3.50 & +1.81 & [+1.50, +2.13] & 0.103 & 0.33 \\
+0.001 & N2V & \texttt{bgsub128} & +0.02 & +0.54 & +0.66 & +1.19 & +0.60 & [+0.56, +0.65] & 0.000 & 0.00 \\
+0.001 & N2V & \texttt{dtft256} & +0.06 & +0.15 & +0.18 & +0.35 & +0.19 & [+0.17, +0.20] & 0.000 & 0.00 \\
+0.001 & N2N & \texttt{gauss128} & ${-}$0.86 & +0.78 & +1.75 & +2.69 & +1.09 & [+0.94, +1.24] & 0.072 & 0.14 \\
+0.001 & N2N & \texttt{bgsub128} & ${-}$0.60 & +0.76 & +0.54 & +0.71 & +0.35 & [+0.19, +0.51] & 0.043 & 0.17 \\
+0.001 & N2N & \texttt{dtft256} & ${-}$0.14 & +0.12 & +0.16 & +0.24 & +0.09 & [+0.04, +0.14] & 0.016 & 0.33 \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Mitigation estimator ablation on pooled 2026 thinned frames ($p=0.03$ and $0.001$): paired shift (\%) / pairwise retention (\%) / 3-realization repeat SD ratio.}\label{tab:S8}
+{\setlength{\tabcolsep}{2.0pt}\begin{tabular}{@{}llccccc@{}}\toprule
+$p$ & Method & \texttt{Gauss128} & \texttt{GaussPlane128} & \texttt{RadPlane128} & \texttt{GaussBgSub128} & \texttt{DTFT256} \\\midrule
+0.03 & P1 & +0.12/99\%/1.01 & +0.10/99\%/1.01 & +0.11/99\%/1.02 & +0.08/99\%/1.00 & +0.04/97\%/1.01 \\
+0.03 & P2 & ${-}$0.08/99\%/0.97 & ${-}$0.06/99\%/1.00 & ${-}$0.07/99\%/1.00 & ${-}$0.06/99\%/0.99 & ${-}$0.03/97\%/1.00 \\
+0.03 & P3 & 0.00/100\%/0.97 & +0.01/99\%/0.95 & +0.01/99\%/0.96 & 0.00/100\%/0.99 & 0.00/97\%/1.00 \\
+0.03 & P4 & +0.26/99\%/1.24 & +0.21/98\%/1.15 & +0.23/98\%/1.22 & +0.15/99\%/1.15 & +0.07/95\%/1.02 \\
+0.03 & N2V & +0.25/99\%/1.04 & +0.20/99\%/1.05 & +0.22/99\%/1.03 & +0.17/99\%/1.02 & +0.08/97\%/1.02 \\
+0.03 & N2N & +0.26/99\%/1.05 & +0.22/99\%/1.05 & +0.24/99\%/1.05 & +0.18/99\%/1.02 & +0.09/97\%/1.02 \\
+\midrule
+0.001 & P1 & +0.47/93\%/1.02 & +0.40/94\%/1.01 & +0.43/94\%/1.02 & +0.14/93\%/1.00 & +0.05/74\%/1.00 \\
+0.001 & P2 & ${-}$0.31/93\%/0.99 & ${-}$0.25/94\%/0.99 & ${-}$0.26/94\%/0.99 & ${-}$0.09/93\%/1.00 & ${-}$0.04/74\%/1.00 \\
+0.001 & P3 & ${-}$0.03/94\%/0.98 & +0.04/95\%/0.96 & +0.04/95\%/0.97 & +0.09/93\%/1.01 & 0.00/75\%/1.00 \\
+0.001 & P4 & +2.70/84\%/1.38 & +2.63/86\%/1.39 & +2.69/86\%/1.40 & +0.90/85\%/1.28 & +0.19/58\%/1.16 \\
+0.001 & N2V & +1.81/88\%/1.08 & +1.68/90\%/1.10 & +1.77/90\%/1.09 & +0.60/90\%/1.04 & +0.19/68\%/1.03 \\
+0.001 & N2N & +1.09/90\%/0.99 & +1.00/92\%/0.97 & +1.04/91\%/0.98 & +0.35/90\%/1.00 & +0.09/70\%/1.01 \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{End-to-end scratch re-detection shift $\Delta K/K_{\mathrm{full}}$ (\%), 3-stage retention breakdown, \texttt{DTFT256}-dropped subset shifts and within-image weighting at $p=0.001$.}\label{tab:S9}
+\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{2.2pt}\begin{tabular}{@{}llrrrrr|rrrr@{}}\toprule
+Method & Est. & $n_{\mathrm{img}}$ & \texttt{P0} sel. & Fixed pk & Redet.\ + agg. & Net $\Delta K/K$ [95\% CI] & \texttt{P0} fail & Rest.\ fail & Pair.\ ret. & $Q_P{\geq}30$ \\\midrule
+P0 & \texttt{gauss128} & 12/12 & +1.11 & 0.00 & 0.00 & +1.11 [0.66, 1.56] & --- & --- & --- & --- \\
+P1 & \texttt{gauss128} & 12/12 & +1.11 & ${-}$0.44 & +0.38 & +1.05 [0.58, 1.52] & 5.9\% & 1.2\% & 92.9\% & 12.7\% \\
+P1 & \texttt{bgsub128} & 12/12 & +1.07 & ${-}$0.13 & +0.09 & +1.03 [0.57, 1.49] & 5.7\% & 0.9\% & 93.4\% & 12.7\% \\
+P1 & \texttt{dtft256} & 12/12 & +1.19 & ${-}$0.05 & ${-}$0.03 & +1.12 [0.61, 1.62] & 25.1\% & 1.2\% & 73.7\% & 16.2\% \\
+P4 & \texttt{gauss128} & 9/12 & +1.39 & ${-}$2.25 & +1.80 & +0.94 [0.51, 1.37] & 5.9\% & 10.5\% & 83.6\% & 13.8\% \\
+P4 & \texttt{bgsub128} & 9/12 & +1.35 & ${-}$0.62 & +0.23 & +0.96 [0.53, 1.38] & 5.7\% & 8.9\% & 85.4\% & 13.8\% \\
+P4 & \texttt{dtft256} & 9/12 & +1.47 & ${-}$0.21 & ${-}$0.18 & +1.07 [0.45, 1.69] & 25.1\% & 16.6\% & 58.3\% & 15.9\% \\
+N2V & \texttt{gauss128} & 9/12 & +1.09 & ${-}$1.07 & +0.96 & +0.97 [0.22, 1.73] & 5.9\% & 6.5\% & 87.6\% & 12.6\% \\
+N2V & \texttt{bgsub128} & 9/12 & +1.04 & ${-}$0.32 & +0.26 & +0.98 [0.25, 1.72] & 5.7\% & 4.7\% & 89.5\% & 12.6\% \\
+N2V & \texttt{dtft256} & 9/12 & +1.17 & ${-}$0.13 & ${-}$0.11 & +0.94 [0.18, 1.70] & 25.1\% & 6.4\% & 68.5\% & 16.0\% \\
+N2N & \texttt{gauss128} & 9/12 & +1.06 & ${-}$0.43 & +0.43 & +1.07 [0.24, 1.89] & 5.9\% & 4.5\% & 89.6\% & 12.8\% \\
+N2N & \texttt{bgsub128} & 9/12 & +1.02 & ${-}$0.12 & +0.13 & +1.03 [0.24, 1.83] & 5.7\% & 3.8\% & 90.5\% & 12.8\% \\
+N2N & \texttt{dtft256} & 9/12 & +1.11 & ${-}$0.05 & ${-}$0.06 & +1.00 [0.23, 1.77] & 25.1\% & 5.3\% & 69.7\% & 16.2\% \\
+\bottomrule\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\scriptsize\raggedright \textbf{Decomposition definition}: End-to-end scratch $K$ (\texttt{P0} sel.\ and Net $\Delta K/K$) uses anisotropy-corrected Huber IRLS whereas Fixed pk uses equal-weighted per-peak arithmetic means; the residual column (\texttt{Redet.\ + agg.}) therefore captures the combined effect of post-restoration re-detection and aggregation-estimator differences (compare equal-weighted vs.\ Huber fixed-peak means below). \textbf{Concentric 256$\to$128 peaks dropped by \texttt{DTFT256} at $p=0.001$} (\texttt{Gauss128} shift): P4: dropped (37.5\%) $+5.09\%$ vs surv.\ $+2.93\%$; N2V: dropped (28.9\%) $+3.27\%$ vs surv.\ $+2.05\%$; N2N: dropped (28.2\%) $+1.72\%$ vs surv.\ $+1.10\%$. \textbf{Within-image weighting ($p=0.001$, \texttt{Gauss128}, equal / Huber / $\ln Q$ / $Q$)}: \texttt{BM3D} $+2.70 / +1.32 / +2.36 / +0.93\%$; \texttt{N2V} $+1.81 / +0.92 / +1.61 / +0.69\%$. \textbf{Synthetic \texttt{P0} absolute bias}: \texttt{Gauss128} $-0.05\%$ to $+0.10\%$ (at 400k, $3$~q/px: \texttt{P0} $+0.10\%$, restored total bias $+0.99\%$ \texttt{BM3D}, $+1.05\%$ \texttt{N2V}); \texttt{DTFT256} $-0.02\%$ to $+0.04\%$. At $p=0.001$, scratch re-detection yields $<10$ valid peaks on all three 400k frames for \texttt{N2V}/\texttt{N2N} (and 3 frames for \texttt{BM3D}), leaving $9/12$ valid frames; fixed-peak evaluation covers all $12/12$ frames.}\end{table}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Self-supervised U-Net robustness audits ($p=0.001$ unless noted; baseline 2-pool, 32-channel U-Net has $470\,977$ parameters, $28\times28$-px bottleneck receptive field and $48$--$52$-px full encoder--decoder output support), period-mismatch prior-pull $\kappa$ and exact Spearman tests.}\label{tab:S10}
+\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{2.8pt}\begin{tabular}{@{}llrrrrr@{}}\toprule
+\multicolumn{7}{@{}l}{\textbf{A. Five-seed variability at $p=0.001$} (3 thinning reps $\times$ 5 training seeds):} \\
+Method & Estimator & 2-seed mean (\%) & 5-seed mean (\%) & Inter-seed SD (\% pt) & 5-seed span (\% pt) & $p=0.03$ SD (\% pt) \\\midrule
+N2V & \texttt{gauss128} & +1.814 & +1.894 & 0.269 & 0.677 & 0.0036 \\
+N2V & \texttt{bgsub128} & +0.604 & +0.648 & 0.103 & 0.263 & 0.0026 \\
+N2V & \texttt{dtft256} & +0.186 & +0.190 & 0.030 & 0.074 & 0.0027 \\
+N2N & \texttt{gauss128} & +1.091 & +1.171 & 0.140 & 0.372 & 0.0095 \\
+N2N & \texttt{bgsub128} & +0.353 & +0.397 & 0.068 & 0.187 & 0.0063 \\
+N2N & \texttt{dtft256} & +0.093 & +0.099 & 0.020 & 0.048 & 0.0038 \\
+\midrule\multicolumn{7}{@{}l}{\textbf{B. Single-magnification vs 12-frame joint training and LOPO out-of-sample validation} (\texttt{N2V}, $p=0.001$, \texttt{Gauss128}):} \\
+\multicolumn{2}{@{}l}{Single-mag 800k (3 frames)} & Joint: +0.48\% & Variant: +0.58\% & $\Delta$: +0.10 \% pt & \multicolumn{2}{r@{}}{($n=3$ images)} \\
+\multicolumn{2}{@{}l}{Single-mag 400k (3 frames)} & Joint: +3.35\% & Variant: +2.35\% & $\Delta$: ${-}$0.99 \% pt & \multicolumn{2}{r@{}}{($n=3$ images)} \\
+\multicolumn{2}{@{}l}{LOPO held-out pos.\ (800k)} & Joint: +0.46\% & Variant: +0.66\% & $\Delta$: +0.20 \% pt & \multicolumn{2}{r@{}}{($n=3$ images)} \\
+\multicolumn{2}{@{}l}{LOPO held-out pos.\ (400k)} & Joint: +3.30\% & Variant: +3.07\% & $\Delta$: ${-}$0.24 \% pt & \multicolumn{2}{r@{}}{($n=3$ images)} \\
+\multicolumn{2}{@{}l}{LOPO held-out pos.\ (pooled 12)} & Joint: +1.71\% & Variant: +1.72\% & $\Delta$: +0.01 \% pt & \multicolumn{2}{r@{}}{($n=12$ images)} \\
+\bottomrule\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\scriptsize\raggedright \textbf{C. Capacity \& steps grid} ($p=0.001$, rep 0; 16/32/64 ch $= 118\text{k}/471\text{k}/1\,882\text{k}$ params; steps $1000, 2000, 5000$): pooled \texttt{N2V} spans $+0.98\%$ to $+2.41\%$ (\texttt{Gauss128}), $+0.31\%$ to $+0.68\%$ (\texttt{BgSub128}), and $+0.10\%$ to $+0.24\%$ (\texttt{DTFT256}). \textbf{D. Out-of-sample period-mismatch prior pull} ($3$--$100$~q/px across 800k and 400k, Fig.~\ref{fig:S3}(a)): under azimuthally normalized directional excess $P_{\mathrm{dir}}/P_{\mathrm{ang}}-1$ and matched-peak estimators (\texttt{Gauss128}, \texttt{DTFT256}), $|\kappa| \le 0.024$ for \texttt{N2V} and $|\kappa| \le 0.043$ for 6-frame supervised \texttt{MSE} (at 800k$\to$400k, $3$~q/px, replacing normalized $P_{\mathrm{dir}}/P_{\mathrm{ang}}-1$ with unnormalized power difference $P_{\mathrm{dir}}-P_{\mathrm{ang}}$ shifts the directional score from $\kappa=-0.002$ to $+0.673$, demonstrating sensitivity to radial background normalization at minimal dose). \textbf{E. Exact Spearman PSNR correlation} (60 nonlinear \texttt{E3c} synthetic cells using per-frame median shifts, \texttt{Gauss128}): overall $\rho = +0.856$ (trajectory-stratified permutation null $\rho_0 = +0.893$, two-sided $p = 0.0376$); within fixed doses ($n=12$ each), $3.0$~q/px: $\rho=+0.14$ ($p=0.67$), $10.0$~q/px: $\rho=${-}$0.64$ ($p=0.028$), $30.0$~q/px: $\rho=${-}$0.94$ ($p=2.8e-05$), $100.0$~q/px: $\rho=${-}$0.42$ ($p=0.18$), $300.0$~q/px: $\rho=${-}$0.12$ ($p=0.72$).}\end{table}
+\newpage
+\section{Detector Gain/Offset Grid, Vendor Extrapolation Models and Uncertainty Scenarios}\label{sec:S5}
+
+Tables~\ref{tab:S11}--\ref{tab:S15} report the complete sensitivity grids supporting Sections~4.3 and~4.5:
+\begin{itemize}
+  \item \textbf{Table~\ref{tab:S11}}: Pooled shifts across detector gain $g\in\{0.064, 0.073, 0.077\}$~counts per equivalent quantum and offset $o\in\{0, o_{0.01}\}$ under full network retraining (summarizing the 160 non-baseline method$\times$estimator$\times$dose$\times$gain$\times$offset cells).
+  \item \textbf{Table~\ref{tab:S12} and Table~\ref{tab:S13}}: Vendor camera deconvolution matched-peak shifts across pooled, polynomial ($k^2, k^4$), rational Pad\'e and physical exponential MTF extrapolations (confirming the conservative $\pm 0.32\%$ bound), alongside controlled single-tile linear-filter mitigation checks.
+  \item \textbf{Table~\ref{tab:S14} and Table~\ref{tab:S15}}: Extended session budgets (including tile-bootstrap Type~A floors and local-ROI $K_{\mathrm{local}}$ distortion budgets) and same-session comparison scenario summaries.
+\end{itemize}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Detector gain and dark-offset sensitivity on pooled 2026 frames ($p=0.03$ and $0.001$; full network retraining; across all 160 non-baseline cells spanning 4 estimators, 15 borderline cells change tolerance state).}\label{tab:S11}
+{\setlength{\tabcolsep}{2.8pt}\begin{tabular}{@{}llcccccc@{}}\toprule
+$p$ & Method (\texttt{Est.}) & $(0.064, 0)$ & $(0.073, 0)$ base & $(0.077, 0)$ & $(0.064, o_{0.01})$ & $(0.073, o_{0.01})$ & $(0.077, o_{0.01})$ \\\midrule
+0.03 & P1 (\texttt{gauss128}) & +0.11 & +0.11 & +0.11 & +0.09 & +0.10 & +0.10 \\
+0.03 & P4 (\texttt{gauss128}) & +0.25 & +0.27 & +0.27 & +0.13 & +0.15 & +0.14 \\
+0.03 & P4 (\texttt{dtft256}) & +0.05 & +0.07 & +0.10 & +0.05 & +0.05 & +0.06 \\
+0.03 & N2V (\texttt{gauss128}) & +0.20 & +0.22 & +0.22 & +0.15 & +0.18 & +0.18 \\
+0.03 & N2V (\texttt{dtft256}) & +0.06 & +0.07 & +0.09 & +0.05 & +0.06 & +0.07 \\
+0.03 & N2N (\texttt{gauss128}) & +0.22 & +0.24 & +0.24 & +0.17 & +0.19 & +0.20 \\
+0.001 & P1 (\texttt{gauss128}) & +0.30 & +0.33 & +0.38 & +0.24 & +0.31 & +0.36 \\
+0.001 & P1 (\texttt{dtft256}) & +0.03 & +0.04 & +0.04 & +0.04 & +0.05 & +0.05 \\
+0.001 & P4 (\texttt{gauss128}) & +2.43 & +2.63 & +2.87 & +1.97 & +2.02 & +1.77 \\
+0.001 & P4 (\texttt{dtft256}) & +0.17 & +0.12 & +0.13 & +0.18 & +0.22 & +0.18 \\
+0.001 & N2V (\texttt{gauss128}) & +1.66 & +1.69 & +1.60 & +1.20 & +1.23 & +1.30 \\
+0.001 & N2V (\texttt{dtft256}) & +0.16 & +0.14 & +0.16 & +0.14 & +0.14 & +0.15 \\
+0.001 & N2N (\texttt{gauss128}) & +0.87 & +0.96 & +0.98 & +0.82 & +0.96 & +0.95 \\
+0.001 & N2N (\texttt{dtft256}) & +0.08 & +0.07 & +0.11 & +0.12 & +0.12 & +0.11 \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Vendor deconvolution matched-peak spacing shifts (\%) on 2026 raw frames across pooled, polynomial ($k^2, k^4$), rational Pad\'e and exponential MTF transfer models.}\label{tab:S12}
+\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{3.0pt}\begin{tabular}{@{}lllcrrrrrr@{}}\toprule
+Batch & Setting & $M$ & In cert25 & Pooled & Poly1 ($k^2$) & Poly2 ($k^4$) & Pad\'e MTF & Exp.\ MTF & Direct (ring-contam.) \\\midrule
+A25 & (1,0.59) & 800k & yes & +0.239 & +0.055 & +0.050 & +0.046 & ${-}$0.030 & +0.603 \\
+A25 & (1,0.59) & 600k & no & ${-}$0.232 & +0.072 & +0.067 & +0.049 & ${-}$0.055 & +0.219 \\
+A25 & (1,0.59) & 500k & no & ${-}$0.125 & +0.091 & +0.086 & +0.044 & ${-}$0.024 & ${-}$0.392 \\
+A25 & (1,0.59) & 400k & yes & ${-}$0.254 & +0.112 & +0.095 & +0.062 & +0.032 & ${-}$0.021 \\
+A25b & (1,0.55) & 600k & yes & ${-}$0.015 & +0.072 & +0.066 & +0.022 & 0.000 & +0.123 \\
+A25b & (1,0.55) & 500k & yes & ${-}$0.314 & +0.090 & +0.082 & +0.021 & +0.024 & ${-}$0.104 \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Controlled single-tile mitigation performance across 16 linear-filter conditions (mean paired shift in \% across periods $6.9, 13.6$~px, $L\in\{40,\infty\}$~px, $Q_{\mathrm{ref}}\in\{30,100\}$ and $\sigma_{\mathrm{corr}}\in\{0,0.7\}$~px).}\label{tab:S13}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Filter & \texttt{Gauss128} & \texttt{GaussPlane128} & \texttt{GaussBgSub128} & \texttt{DTFT256} \\\midrule
+P1 & +0.0476 & +0.0323 & +0.0303 & +0.0335 \\
+P2 & ${-}$0.0333 & ${-}$0.0225 & ${-}$0.0214 & ${-}$0.0234 \\
+P3 & ${-}$0.0007 & +0.0101 & +0.0103 & 0.0000 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Extended standalone uncertainty budgets of $K$ across 2025 and 2026: baseline \texttt{auto}, tile-bootstrap Type~A floor (\texttt{auto\_boot\_floor}), local-subregion $K_{\mathrm{local}}$ (\texttt{auto\_local\_roi}, incorporating FOV gradients and single-direction anisotropy), conditional \texttt{cert+} and symmetric \texttt{cert++} (GUM 95\% $U_{\mathrm{rel}}$ in \%).}\label{tab:S14}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+Year & $M$ & \texttt{auto} & \texttt{auto} (boot floor) & $K_{\mathrm{local}}$ (local ROI) & \texttt{cert} ($k=2$) & \texttt{cert+} & \texttt{cert++} \\\midrule
+2025 & 800k & 1.53 & 1.53 & 1.96 & 1.31 & 1.57 & 2.09 \\
+2025 & 600k & 1.64 & 1.64 & 1.78 & 1.29 & 1.56 & 2.02 \\
+2025 & 500k & 1.46 & 1.46 & 1.69 & 1.60 & 1.89 & 2.38 \\
+2025 & 400k & 1.52 & 1.52 & 1.80 & 1.65 & 1.95 & 2.69 \\
+2026 & 1M & 6.98 & 6.98 & 6.26 & 2.05 & 2.59 & 3.08 \\
+2026 & 800k & 4.60 & 4.60 & 4.55 & 1.67 & 1.96 & 2.17 \\
+2026 & 600k & 1.82 & 1.82 & 1.99 & 1.36 & 1.58 & 2.27 \\
+2026 & 500k & 1.81 & 1.81 & 1.86 & 1.51 & 1.74 & 2.18 \\
+2026 & 400k & 1.79 & 1.79 & 1.86 & 1.62 & 1.89 & 2.66 \\
+2026 & 1M$^*$ & 1.44 & 1.44 & 2.36 & 2.05 & 2.59 & 3.08 \\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize\raggedright Note: In 2026 1M and 800k, adding infinite-degree-of-freedom Type~B terms ($K_{\mathrm{local}}$) increases $u_c(K)$ ($2.03\% \to 2.24\%$ at 1M) yet lowers the Welch--Satterthwaite GUM expanded uncertainty ($6.98\% \to 6.26\%$) because $\nu_{\mathrm{eff}}$ rises from $2.6$ to $3.9$ and reduces $t_{0.975}(\nu_{\mathrm{eff}})$ (the classical small-$\nu$ Welch--Satterthwaite non-monotonicity). Student-log Monte Carlo 95\% half-widths remain strictly monotonic ($8.22\% \to 8.42\%$ at 1M). Single-direction anisotropy in $K_{\mathrm{local}}$ and \texttt{cert++} is propagated as a U-shaped (arcsine) distribution bounded on $[-\varepsilon,+\varepsilon]$ with standard uncertainty $\varepsilon/\sqrt{2}$.}\end{table}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Comparison sensitivity envelopes of $\delta = 100\ln(K_{\mathrm{auto}}/K_{\mathrm{cert}})$ (\%) across all 30 scenarios (2025) and 10 scenarios (2026) under conditional \texttt{cert+} and symmetric \texttt{cert++}.}\label{tab:S15}
+\begin{tabular}{@{}llrcccc@{}}\toprule
+Year & $M$ & $\delta$ (\%) & \texttt{cert+} excl.\ 0 & \texttt{cert+} envelope (\%) & \texttt{cert++} excl.\ 0 & \texttt{cert++} envelope (\%) \\\midrule
+2025 & 800k & ${-}$1.40 & 26/30 & [${-}$2.95, +0.15] & 0/30 & [${-}$3.50, +0.70] \\
+2025 & 600k & ${-}$2.27 & 30/30 & [${-}$3.90, ${-}$0.65] & 30/30 & [${-}$4.37, ${-}$0.16] \\
+2025 & 500k & ${-}$1.92 & 24/30 & [${-}$4.32, +0.44] & 7/30 & [${-}$4.72, +0.88] \\
+2025 & 400k & ${-}$1.98 & 24/30 & [${-}$4.56, +0.62] & 0/30 & [${-}$5.18, +1.22] \\
+2026 & 1M & +0.27 & 0/10 & [${-}$9.10, +9.67] & 0/10 & [${-}$9.18, +9.75] \\
+2026 & 800k & ${-}$4.82 & 8/10 & [${-}$11.50, +2.10] & 8/10 & [${-}$11.77, +2.01] \\
+2026 & 600k & ${-}$2.63 & 10/10 & [${-}$5.05, ${-}$0.23] & 8/10 & [${-}$5.51, +0.28] \\
+2026 & 500k & ${-}$2.05 & 8/10 & [${-}$4.88, +0.74] & 5/10 & [${-}$5.16, +1.03] \\
+2026 & 400k & ${-}$0.98 & 0/10 & [${-}$3.96, +1.99] & 0/10 & [${-}$4.48, +2.48] \\
+2026 & 1M$^*$ & ${-}$1.60 & 1/10 & [${-}$5.64, +2.40] & 0/10 & [${-}$5.97, +2.80] \\
+\bottomrule\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize\raggedright Note: In \texttt{cert++}, 10-fringe whole-pixel cursor quantization ($\pm 1/(10D)$, rectangular $a/\sqrt{3}$) and single-direction anisotropy (U-shaped $\varepsilon/\sqrt{2}$) model systematic unrecorded endpoint-definition and fixed-orientation habits across the three certificate readings. Sensitivity check on 2025 Student-log 95\% intervals: replacing rectangular cursor quantization with a symmetric two-endpoint triangular distribution ($a/\sqrt{6}$) still reconciles three of four magnifications with zero (800k $[-2.95, +0.14]\%$, 600k $[-3.74, -0.80]\%$, 500k $[-4.26, +0.41]\%$, 400k $[-4.69, +0.73]\%$); additionally dividing both cursor and anisotropy terms by $\sqrt{3}$ under an idealized assumption of three fully independent random draws leaves 500k and 400k reconciled with zero and places 800k marginally outside ($[-2.78, -0.03]\%$).}\end{table}
+\newpage
+\section{Reproducibility Package, Software Environment and Anonymized Derived Peak Dataset}\label{sec:S6}
+
+All numerical analyses, neural-network trainings and multislice optical simulations were executed using Python~3.11, NumPy~2.4, SciPy~1.17, PyTorch~2.11, \texttt{bm3d}~4.0.3 and \texttt{abTEM}~1.0. To support independent verification during double-anonymized peer review and permanent archiving upon acceptance without exposing restricted raw archive files, the accompanying anonymized reproducibility archive submitted alongside the manuscript includes:
+\begin{enumerate}\sloppy
+  \item \textbf{Core Python library (\texttt{src/jlmetro/}) and experiment scripts}: Synthetic polycrystalline lattice and CTF generators, all sub-pixel estimators (\texttt{Gauss128}, \texttt{GaussPlane128}, \texttt{GaussBgSub128}, \texttt{DTFT}, \texttt{GPA}, \texttt{Centroid}, real-space profile), binomial dose-thinning and restoration wrappers (\texttt{P1}--\texttt{P3}, Anscombe \texttt{BM3D}, 32-channel U-Net \texttt{N2V} and \texttt{N2N}), exact 2D windowed expected-spectrum calculators, and GUM / Student-log Monte Carlo uncertainty propagation.
+  \item \textbf{Derived CSV tables}: The archive contains the numerical summaries and plotting inputs used to reproduce the reported tables and figures. Reproduction settings are in the included configurations.
+  \item \textbf{Anonymized 2026 full-dose reference-peak table} (\nolinkurl{reference_peaks_2026_12frames_anonymized.csv}): Contains all $9\,082$ indexed $128\times 128$-px reference Au\{111\} reflections across the 12 raw 2026 micrographs (400k--800k), recording frame index ($0$--$11$), nominal magnification, specimen position ID ($1$--$3$), normalized tile centre $(y/2048, x/2048)$, refined reciprocal coordinates $(k_y, k_x)$ in $\text{cycles px}^{-1}$, and full-dose quality ratio $Q$.
+\end{enumerate}
+
+\end{document}

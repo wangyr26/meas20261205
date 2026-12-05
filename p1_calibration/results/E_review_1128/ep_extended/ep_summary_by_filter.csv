@@ -1,0 +1,4 @@
+filter,n_cells,n_ep_in_ci95,abs_diff_median_pct,abs_diff_p95_pct,abs_diff_max_pct,median_mc_over_ep,iqr_lo_mc_over_ep,iqr_hi_mc_over_ep,mean_gauss128_pct,mean_plane128_pct,mean_radplane128_pct,mean_bgsub128_pct,mean_dtft256_pct
+P1,64,59,0.00083,0.00416,0.00627,1.0334,1.0036,1.1641,0.0476,0.03232,0.03252,0.0303,0.03345
+P2,64,60,0.00041,0.00318,0.00461,1.0142,0.9939,1.1138,-0.0333,-0.02253,-0.02267,-0.02136,-0.02343
+P3,64,60,3e-05,0.00155,0.00334,0.8587,0.6438,1.492,-0.00066,0.01006,0.01004,0.01033,3e-05

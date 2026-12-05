@@ -1,0 +1,38 @@
+\begin{table}[!t]\centering
+\caption{Within-session relative standard uncertainty budgets of $K$ (\%) for the 2025 certificate image set under \texttt{auto}, conditional \texttt{cert+} and symmetric \texttt{cert++}.}\label{tab:budget}
+\smallskip
+{\setlength{\tabcolsep}{1.9pt}\begin{tabular}{@{}p{2.25cm}lp{1.85cm}rrrrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{\texttt{auto} (\%)} & \multicolumn{4}{c}{\texttt{cert+} (\%)} & \multicolumn{4}{c}{\texttt{cert++} (\%)} \tabularnewline
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}
+Component & Type & Basis & 800k & 600k & 500k & 400k & 800k & 600k & 500k & 400k & 800k & 600k & 500k & 400k \tabularnewline
+\midrule
+\raggedright Reference $d_{\mathrm{ref}}$ & B, norm. & Cert.\ $U/2$ & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 & 0.646 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Repeatability, auto & A, $t$ & $s_{\mathrm{img}}/\sqrt{n}$ & 0.174 & 0.107 & 0.0055 & 0.140 & --- & --- & --- & --- & --- & --- & --- & --- \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Repeatability, cert. & A, $t$ & $s_{\mathrm{cert}}/\sqrt{3}$ & --- & --- & --- & --- & 0.110 & 0.032 & 0.473 & 0.510 & 0.110 & 0.032 & 0.473 & 0.510 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Estimator agreement & B, rect. & $\pm 0.07\%$ (128~px) & 0.040 & 0.040 & 0.040 & 0.040 & --- & --- & --- & --- & --- & --- & --- & --- \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Fringe selection & B, rect. & $|Q{\geq}300 - Q{\geq}30|$ & 0.176 & 0.367 & 0.065 & 0.176 & --- & --- & --- & --- & --- & --- & --- & --- \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Cursor 1-px span & B, rect. & $\pm 1/(10D)$ & --- & --- & --- & --- & --- & --- & --- & --- & 0.426 & 0.544 & 0.662 & 0.841 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Manual region proxy & B, rect. & Proxy offset & --- & --- & --- & --- & --- & --- & --- & --- & 0.484 & 0.090 & 0.040 & 0.199 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Single-dir.\ aniso. & B, U-sh. & $\pm\varepsilon$ ($\div\sqrt{2}$) & --- & --- & --- & --- & --- & --- & --- & --- & 0.286 & 0.352 & 0.362 & 0.449 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright CTF, full field & B, rect. & $\pm 0.54\%$ (sim.) & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 & 0.312 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright CTF, differential & B, rect. & $\pm 0.50\%$ (sim.) & --- & --- & --- & --- & 0.289 & 0.289 & 0.289 & 0.289 & 0.289 & 0.289 & 0.289 & 0.289 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Vendor deconv. & B, rect. & $\pm 0.32\%$ (E5) & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 & 0.185 \tabularnewline
+\addlinespace[1.2pt]
+\raggedright Temperature & B, rect. & $\pm 1.4\times10^{-3}\%$ & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 & 0.0008 \tabularnewline
+\midrule
+\multicolumn{3}{@{}l}{Combined $u_c(K)$ (\%)} & 0.78 & 0.83 & 0.74 & 0.78 & 0.80 & 0.80 & 0.93 & 0.94 & 1.07 & 1.03 & 1.19 & 1.36 \tabularnewline
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\linewidth}{\footnotesize\raggedright \texttt{auto}: automated full-field \texttt{Gauss128} procedure (same-window narrow-band agreement compares \texttt{Gauss128} against \texttt{DTFT128} on 128-px tiles, $\pm 0.07\%$; simultaneous window-and-estimator differences against \texttt{DTFT256} are reported separately in Section~\ref{sec:res-cert} and Supplementary Section~S3, while wide-mask \texttt{GPA15}/\texttt{Cent15} carry up to $1.4\%$ background-slope bias and are excluded). \texttt{cert+}: conditional certificate budget adding shared optical and vendor terms while omitting unrecorded manual readout terms. \texttt{cert++}: symmetric certificate budget incorporating systematic whole-pixel cursor quantization over a 10-fringe span, manual high-$Q$ region-selection offset and unaveraged single-direction anisotropy modelled as a U-shaped (arcsine) distribution with standard uncertainty $\varepsilon/\sqrt{2}$. Rectangular half-widths are divided by $\sqrt{3}$; temperature covers $\pm 1$~K ambient drift (beam-induced gold-film heating of a few K adds $\lesssim 0.02\%$ and remains negligible relative to $u(d_{\mathrm{ref}})$). In $K_{\mathrm{auto}}/K_{\mathrm{cert}}$ comparisons (Table~\ref{tab:compare}), common $d_{\mathrm{ref}}$, full-field CTF, common vendor transfer and temperature cancel. Applying $K$ to a local subregion rather than the full frame adds residual FOV distortion gradients and single-direction anisotropy ($u_c = 0.86$--$1.00\%$, $U_{\mathrm{rel}} = 1.69$--$1.96\%$ in 2025; Supplementary Table~S14). Replacing the very small 2025 500k inter-image repeatability ($0.0055\%$) with its tile-bootstrap floor ($0.041\%$) changes $U_{\mathrm{rel}}$ by $<0.01$ percentage points.}
+\end{table}

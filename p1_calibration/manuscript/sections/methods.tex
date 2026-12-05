@@ -1,0 +1,268 @@
+\section{Methods}\label{sec:methods}
+
+Our methodology links four sequential stages into a single metrological chain, summarized in Fig.~\ref{fig:schematic}.
+First, we define the session pixel-size correction factor, formulate full-field and background-compensated frequency
+estimators, and pre-specify the primary workflow on synthetic lattices prior to examining certificate outcomes. Second,
+we calibrate the camera's equivalent-quantum scale, construct paired low-dose sequences via binomial count thinning
+across linear, patch-collaborative and self-supervised denoisers, and estimate built-in camera deconvolution transfers.
+Third, we combine fixed-peak paired tracking, end-to-end re-detection, a crossed $2\times2$ common-support design and
+ground-truth synthetic polycrystals to separate estimation pull, spatial windowing and peak-selection drift. Fourth, we
+formulate a parameter-free expected-spectrum model for linear-filter bias and propagate all quantified Type~A and Type~B
+components into symmetric GUM and Student-$t$ Monte Carlo uncertainty budgets.
+
+\subsection{Measurand, indexing and spacing estimators}\label{sec:protocol}
+
+Establishing a traceable full-field baseline requires four ingredients: a clear definition of the calibration measurand,
+an objective peak-indexing procedure that self-derives acceptance bands without locking to a preset spacing prior, a
+spanning set of sub-pixel estimators coupled to an anisotropy model, and an independent locking rule paired with a manual
+readout proxy.
+
+\begin{figure}[!tp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_schematic}
+  \caption{Traceability chain and paired restoration design. (a) Certified thin-film \Au spacing $\dref$ calibrates the
+  session pixel-size correction factor $K$, showing where vendor deconvolution or low-dose restoration enters alongside
+  readout and uncertainty propagation. (b) Reference Bragg reflections indexed once on full-dose raw frames are
+  re-measured on binomially thinned and restored copies (complemented by scratch re-detection and PSF-correlated
+  synthetic truth checks).}
+  \label{fig:schematic}
+\end{figure}
+
+For a nominal magnification $M$, nominal specimen pixel size $\pnom$ and measured \Au lattice period $D$ in pixels, the
+session pixel-size correction factor is defined as
+\begin{equation}
+  K = \frac{\dref}{D\pnom}.
+  \label{eq:K}
+\end{equation}
+The calibrated pixel size is therefore $K\pnom=\dref/D$, and the true-to-nominal magnification ratio is $1/K$, matching
+both certificates as shown in Fig.~\ref{fig:schematic}(a). When $K\pnom$ converts pixel dimensions of unknown features
+into physical lengths, the uncertainty $u(K)$ propagates directly to downstream measurements \cite{Lira2021}. Here $K$
+represents the full-field, azimuthally averaged calibration factor of a specific session and lens state. Applying $K$
+across separate sessions introduces day-to-day drift and lens hysteresis \cite{Kobayashi2021}, whereas applying it to a
+localized subregion introduces residual field-of-view distortion and single-orientation anisotropy, both quantified in
+Section~\ref{sec:unc}.
+
+To sample every crystal orientation objectively without locking acceptance bands to a preset \Au spacing, the automated
+pipeline partitions each micrograph into overlapping $N\times N$-px Hann-windowed tiles with stride $N/2$, subtracts the
+tile mean, and retains candidate spectral peaks whose power exceeds the annular median by at least $Q\geq 30$. The
+nominal pixel size $\pnom$ converts only a broad physical pre-search range of $0.17\text{--}0.30$~nm into pixel periods
+to exclude the DC peak and high-frequency noise. Within that coarse window, each frame self-derives non-overlapping
+$\{111\}$ and $\{200\}$ acceptance bands directly from its empirical log-spacing density via the fixed fcc spacing ratio
+$\dref^{\{200\}}/\dref^{\{111\}}=\sqrt{3}/2$, followed by iterative median re-centring. Tiles exhibiting two $\{111\}$
+spots and a $\{200\}$ spot at the characteristic $[110]$ zone-axis angles provide an independent crystallographic check.
+Varying the kernel bandwidth and acceptance half-width shifts 2025 spacings by at most $0.14\,\%$, as documented in
+Supplementary Section~S3.
+
+\input{../tables/ms_table2}
+
+Table~\ref{tab:methods} lists all evaluated sub-pixel estimators of reciprocal frequency $\mathbf{k}$ in cycles per
+pixel, where $D=1/|\mathbf{k}|$, alongside the seven image-processing conditions introduced in Section~\ref{sec:dose}.
+Five baseline estimators span narrow- to wide-band spectral localization: the primary 2D elliptical Gaussian fit on
+$128$-px tiles, \texttt{Gauss128}; continuous DTFT peak refinement \cite{Rife1974}, \texttt{DTFT256} and concentric
+\texttt{DTFT128}; iterated geometric phase analysis \cite{Hytch1998,Rouviere2005}, \texttt{GPA08} and \texttt{GPA15};
+and iterated spectral centroids, \texttt{Cent15}. To test whether sloped-background pull can be suppressed directly on
+$128$-px tiles without losing weak reflections, we evaluate two background-compensated variants. \texttt{GaussPlane128}
+fits a 2D Gaussian over a tilted local planar pedestal on an $11\times11$ patch, whereas \texttt{GaussBgSub128}
+subtracts a smoothed azimuthal shell background $B(|\mathbf{k}|)$ prior to standard \texttt{Gauss128} refinement while
+avoiding artificial stopband cliffs.
+
+Because projector-lens astigmatism and elliptical distortion vary systematically with fringe orientation, all accepted
+$\{111\}$ spacings at a given magnification are fitted jointly via Huber iteratively reweighted least squares:
+\begin{equation}
+  \ln d_j = a_{i(j)} + e_1\cos(2\phi_j) + e_2\sin(2\phi_j),
+  \label{eq:aniso}
+\end{equation}
+where $\phi_j$ is the fringe-normal angle, $d_i=\exp(a_i)$ is the per-image isotropic spacing yielding magnification
+mean $d_{\mathrm{auto}}$ and repeatability standard error $s_{\mathrm{img}}/\sqrt{n}$, and
+$\varepsilon=\sqrt{e_1^2+e_2^2}$ quantifies in-plane elliptical anisotropy, as illustrated in Fig.~\ref{fig:data}(e).
+Within-image confidence intervals are obtained by 200-resample tile-cluster bootstrapping, agreeing closely with
+$2\,000$ resamples in Supplementary Table~S6.
+
+To prevent confirmation bias from tuning analysis choices against certificate readings, we locked the primary protocol,
+\texttt{Gauss128} at $Q\geq 30$, prior to any certificate comparison. Eligible candidate pipelines had to keep median
+relative bias within $0.03\,\%$ and refinement failure below $20\,\%$ across 400k--800k on strain-free synthetic
+polycrystals; among qualifying choices, \texttt{Gauss128} minimized within-image bootstrap standard error on the 2026
+raw frames and thus provided the most precise unbiased baseline.
+
+To diagnose why localized manual readings diverge from full-field averages on the same micrographs, we complement
+quality-threshold and radial-whitening scans in Supplementary Section~S3 with a Monte Carlo proxy emulating manual
+ten-fringe readout \cite{Galindo2007}. Each draw samples three frames, selects one of the five highest-$Q$ $256$-px
+regions per frame, and measures ten consecutive fringes along a single intensity profile. Because ten-fringe spans cover
+only $69\text{--}136$~px across 400k--800k, we also quantify whole-pixel cursor quantization explicitly as
+$\pm 1/(10D)$, spanning $0.74\text{--}1.46\,\%$ across 800k--400k.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_data}
+  \caption{Automated full-field indexing on a 2025 500k \Au micrograph ($2048\times2048$~px, $\pnom=28.86$~pm;
+  vendor-deconvolved with $(\sigma,\alpha)=(1,0.55)$). (a) Full frame ($284$ accepted peaks, $Q\geq 30$) marking tile
+  (c), and (b) maximum accepted $Q$ per 64-px cell. (c) One high-$Q$ $128\times128$-px tile and (d) its Hann-windowed
+  power spectrum with self-derived $\{111\}$ and $\{200\}$ bands. (e) Accepted $\{111\}$ spacings versus $\phi$ with the
+  joint fit of Eq.~(\ref{eq:aniso}).}
+  \label{fig:data}
+\end{figure}
+
+\subsection{Image restoration and binomial dose series}\label{sec:dose}
+
+Evaluating low-dose restoration bias cleanly requires paired low- and full-dose micrographs that remain strictly
+registered without specimen drift or defocus change. We construct such paired realizations directly from the unprocessed
+2026 raw count frames, verify the physical scope of this dose surrogate, and compare six restoration methods alongside
+an empirical audit of the 2025 camera deconvolution.
+
+To calibrate raw integer counts onto an equivalent shot-noise quantum scale, we perform photon-transfer regression across
+the flat high-frequency noise annulus above $0.42\text{ cycles px}^{-1}$, where the pooled radial noise spectrum stays
+flat within $2.0\,\%$ (Supplementary Fig.~S1(a)). The linear fit yields a detector gain of $g=0.073$~counts per
+high-frequency equivalent quantum at dark offset $o=0$, giving full-dose means of $2\,809\text{--}10\,055$~equivalent
+quanta px$^{-1}$ across the 12 raw frames from 800k to 400k. Independent pixel-wise binomial count thinning---Bernoulli
+subsampling of each pixel's counts at retention fractions $p\in\{0.03,0.01,0.003,0.001\}$ across three realizations per
+$p$---preserves Poissonian high-frequency noise statistics (Supplementary Fig.~S1(b)) and steps pooled dose down from
+$175$ to $5.8$~equivalent quanta px$^{-1}$, corresponding to $2.8\text{--}10.1$~quanta px$^{-1}$ across 800k--400k at
+$p=0.001$.
+
+Two physical distinctions define the external scope of this dose surrogate. First, high-frequency equivalent quanta
+measure post-MTF secondary quanta rather than incident primary electrons. Normalizing the $p=0.001$ counts across
+800k--400k by specimen pixel area gives $73\text{--}86$~equivalent quanta $\text{\AA}^{-2}$; for a typical scintillator
+conversion of $1\text{--}3$ high-frequency equivalent quanta per primary electron, this spans roughly
+$24\text{--}86\,\mathrm{e^-}/\text{\AA}^2$, covering cryo-EM gold-film calibration through moderate-dose \emph{in situ}
+imaging. Second, pixel-wise thinning whitens spatially correlated scintillator noise in the Bragg band. We therefore
+pair the thinned real frames with synthetic scintillator-PSF correlated-noise benchmarks at
+$\sigma_{\mathrm{PSF}}\in\{0,0.6,1.0\}$~px plus readout noise (Supplementary Section~S2) and a detector gain--offset
+sensitivity sweep.
+
+Across the thinned series, unprocessed frames, \texttt{P0}, are benchmarked against the six restoration methods in
+Table~\ref{tab:methods}: isotropic Gaussian blur \texttt{P1} with $\eta<0$, regularized Wiener sharpening \texttt{P2}
+with $\eta>0$, a flat-top Bragg passband \texttt{P3} with $\eta=0$, Anscombe variance-stabilized \texttt{BM3D}
+\cite{Mevenkamp2015,Anscombe1948,Dabov2007,Makinen2020,Makitalo2011}, and two self-supervised 32-channel U-Nets
+\cite{Ronneberger2015}, blind-spot \texttt{N2V} \cite{Krull2019} and binomial split-frame \texttt{N2N}
+\cite{Lehtinen2018}. Baseline networks are trained directly on the 12 target frames in a transductive self-supervised
+setting across two random seeds; leave-one-position-out cross-validation, single-magnification training, five-seed
+variance and capacity/step grids are audited in Supplementary Section~S4.
+
+Because the proprietary 2025 built-in camera deconvolution kernel is undocumented, we bound its spacing impact
+empirically. Effective transfers $|H(k)|^2$ are inferred from flat-tile 2025/2026 radial noise ratios above
+$0.25\text{ cycles px}^{-1}$ and extended across the Au-ring band via magnification pooling alongside polynomial,
+rational Pad\'e and exponential MTF models, as detailed in Supplementary Section~S5.
+
+\subsection{Paired-shift design, end-to-end decomposition and synthetic lattices}\label{sec:metrics}
+
+A central challenge in low-dose benchmarking is that denoising changes both the estimated position of each peak and
+which weak peaks survive thresholding. To separate these two effects cleanly, we combine fixed-peak paired tracking,
+end-to-end re-detection decomposition, a crossed estimator--window design and ground-truth synthetic polycrystals.
+
+To isolate pure estimation pull on fixed crystal grains, reference reflections are indexed once on the full-dose 2026
+raw frames at $Q\geq 30$ and re-measured at identical tile coordinates on both \texttt{P0} and each restored frame $P$,
+as sketched in Fig.~\ref{fig:schematic}(b). Across all reflections returning converged frequencies in the full-dose,
+\texttt{P0} and restored frames, the equal-weighted paired spacing shift is defined as
+\begin{equation}
+  \Delta_P = 100\left(\frac{k_{P0}}{k_P} - 1\right)\,\% = 100\,\frac{d_P - d_{P0}}{d_{P0}}\,\%,
+  \label{eq:dP0}
+\end{equation}
+and is reported jointly with pairwise peak retention and three-realization repeat standard-deviation ratios, while
+within-image $Q$-weighting sensitivity is audited in Supplementary Table~S9. Because users may also detect reflections from scratch after denoising, we evaluate the end-to-end calibration-factor
+shift $\Delta K/K_{\mathrm{full}}=100(d_{\mathrm{full}}/d_P-1)\,\%$ and decompose it additively into \texttt{P0}
+selection drift, equal-weighted fixed-peak restoration shift and a combined restoration re-detection and aggregation
+residual in Supplementary Section~S4.
+
+Because the 12 raw frames follow a $4\text{ magnification}\times 3\text{ position}$ layout rather than 12 independent
+replicates, we pair per-magnification shifts with 12-image Student-$t$ intervals and conservative three-position $t_2$
+intervals, corroborated by a linear mixed-effects model in Supplementary Table~S7. Each interval is judged against a
+$\pm 0.2\,\%$ metrological tolerance, approximately one-third of $\urel(\dref)$, as \emph{within}, \emph{exceeds},
+\emph{indeterminate}, or \emph{insufficient} when fewer than 12 frames retain at least 10 valid reflections. To
+disentangle estimator bandwidth from spatial window size on identical crystal grains, a crossed $2\times2$ comparison
+between \texttt{Gauss}/\texttt{DTFT} and concentric $128/256$-px tiles is evaluated strictly on four-way co-retained
+reflections.
+
+Ground-truth synthetic $[110]$ Au polycrystals matched to the 2026 pixel periods provide three controlled checks
+inaccessible on real micrographs alone. First, they establish absolute \texttt{P0} noise bias against exact known
+spacings. Second, they test whether PSNR gain tracks dimensional accuracy across both a 60-cell multi-magnification
+grid and unconfounded smoothing-strength sweeps at fixed 400k and $10$~quanta px$^{-1}$. Third, they quantify
+out-of-sample prior memorization via the period-mismatch pull coefficient
+$\kappa=1-(d_{\mathrm{out}}-d_{\mathrm{train}})/(d_{\mathrm{true}}-d_{\mathrm{train}})$ under both cross-magnification
+and $+5\,\%$ spacing shifts, comparing self-supervised \texttt{N2V} against a supervised \texttt{MSE} worst-case bound
+with matched-peak estimators and normalized directional excess (Supplementary Section~S4).
+
+\subsection{Expected-spectrum model for linear filtering}\label{sec:theory}
+
+To explain why isotropic restoration shifts Bragg peaks even without phase distortion, we derive an analytical scaling
+law and formulate a matrix-exact expected-spectrum calculation that predicts linear-filter bias with no free parameters.
+
+When a smooth, isotropic zero-phase linear filter $H(k)$ acts on a micrograph before tile cropping and Hann windowing, a
+first-order radial expansion around the unfiltered Bragg frequency $k_0$, derived with its regularity conditions in
+Supplementary Section~S1.1, yields the relative spacing shift
+\begin{equation}
+  b = \frac{\Delta d}{d} = -\frac{\eta}{k_0}\left(w_A^2 + \frac{w^2}{Q_{\mathrm{th}}}\right)
+    = b_{\mathrm{coh}} + b_{\mathrm{bg}},
+  \label{eq:bg}
+\end{equation}
+where $\eta=\mathrm{d}\ln|H(k)|^2/\mathrm{d}k|_{k_0}$ is the local log-power transfer slope, $w_A^2=1/(8\pi^2L^2)$ is the
+intrinsic grain-envelope variance, $w^2$ is the post-windowing radial peak variance, and $Q_{\mathrm{th}}=S_0/B_0(k_0)$
+is the peak-to-background power ratio. Equation~(\ref{eq:bg}) separates a small, dose-independent coherence shift
+$b_{\mathrm{coh}}$ from a sloped-background pull $b_{\mathrm{bg}}\propto -\eta w^2/Q_{\mathrm{th}}$ that grows whenever
+tile size shrinks or peak SNR falls. Because $w^2$ can be measured directly from unfiltered full-dose Bragg peaks, specifying a candidate linear kernel's
+analytic slope $\eta(k_0)$ and a target peak SNR $Q_{\mathrm{th}}$ allows Eq.~(\ref{eq:bg}) to estimate shift magnitudes
+on experimental micrographs without needing a clean reference signal $\mathbf{s}$ (Supplementary Table~S2).
+
+To propagate exact patch geometry and Hann window leakage with no fitted parameters, we evaluate each estimator $T$
+directly on the matrix-exact expected Hann-windowed power spectrum of an $N\times N$ tile:
+\begin{equation}
+  \mathrm{E}[S(\mathbf{k})] = \left|\mathbf{a}_{\mathbf{k}}^{\mathsf{H}}\mathbf{W}(\mathbf{I}-\mathbf{J})(H\mathbf{s})\right|^2
+    + \mathbf{a}_{\mathbf{k}}^{\mathsf{H}}\,\mathbf{W}(\mathbf{I}-\mathbf{J})\,\mathbf{C}_{Hn}\,
+      (\mathbf{I}-\mathbf{J})^{\mathsf{T}}\mathbf{W}\,\mathbf{a}_{\mathbf{k}},
+  \label{eq:ep}
+\end{equation}
+where $\mathbf{J}=N^{-2}\mathbf{1}\mathbf{1}^{\mathsf{T}}$ subtracts the tile mean, $\mathbf{W}$ is the diagonal Hann
+matrix, $\mathbf{C}_{Hn}$ is the exact 2D filtered-noise covariance, and
+$[\mathbf{a}_{\mathbf{k}}]_{\mathbf{r}}=\exp(-2\pi\mathrm{i}\,\mathbf{k}\cdot\mathbf{r})$. Substituting the expected
+spectrum into a nonlinear estimator $T$ differs from $\mathrm{E}[T(S)]$ only by second-order periodogram-variance terms
+of order $O(Q_{\mathrm{th}}^{-1})$ at high $Q_{\mathrm{th}}$. We validate this expected-spectrum prediction (EP) against
+200-realization Monte Carlo simulations across \texttt{P1}, \texttt{P2} and \texttt{P3}, spanning 16 single-tile
+conditions and four standard estimators in Supplementary Section~S1.
+
+\subsection{Uncertainty propagation and symmetric protocol budgets}\label{sec:unc}
+
+Placing optical, processing and readout effects on a common metrological footing requires a transparent measurement
+model, explicit Type~A and Type~B probability distributions, and symmetric protocol budgets capable of handling
+heavy-tailed small-sample comparisons.
+
+Following GUM \cite{GUM2008} and GUM Supplement~1 \cite{GUMS1}, we augment Eq.~(\ref{eq:K}) with unit-mean
+multiplicative correction factors $f_m$ representing optical, processing and readout influences. Because $\pnom$ is a
+fixed nominal constant carrying zero uncertainty and every relative input enters with unit sensitivity $|c_i|=1$, the
+combined relative standard uncertainty for independent inputs is
+\begin{equation}
+  u_{\mathrm{rel}}^2(K) = u_{\mathrm{rel}}^2(\dref) + u_{\mathrm{rel}}^2(D_{\mathrm{rep}}) + \sum_m u_{\mathrm{rel}}^2(f_m).
+  \label{eq:unc}
+\end{equation}
+The Type~A component $u_{\mathrm{rel}}(D_{\mathrm{rep}})$ is evaluated from the inter-image standard error $s/\sqrt{n}$
+with $\nu=n-1$ degrees of freedom, giving $\nu=2$ for the $n=3$ certificate readings. Because it measures frame-to-frame
+dispersion across the session, this term naturally absorbs within-session specimen-height and focus scatter; robustness
+against equal-position weighting on the unbalanced 2025 800k set and tile-bootstrap lower bounds on 2025 500k is
+verified in Supplementary Sections~S3 and~S5.
+
+Type~B components combine the normal reference-standard uncertainty $u(\dref)=U/2$ with conservative rectangular bounds
+whose half-widths are divided by $\sqrt{3}$ and detailed individually in Section~\ref{sec:res-budget}. They cover
+same-window narrow-band estimator agreement between \texttt{Gauss128} and \texttt{DTFT128}, fringe-selection sensitivity
+across $Q\geq 300$ versus $Q\geq 30$, weak-phase and \texttt{abTEM} \cite{Madsen2021} multislice CTF bounds,
+conservative 2025 vendor deconvolution bounds across all four transfer models, and $\pm 1\text{ K}$ ambient thermal
+expansion. Outwardly
+rounded Type~B bounds are assigned $\nu_i=\infty$; because $u(\dref)$ dominates full-field budgets, assigning $25\,\%$
+relative uncertainty ($\nu_i=8$) to estimated Type~B bounds shifts expanded uncertainties by under $0.05$ percentage
+points. When $K$ calibrates a localized ROI rather than the full frame, residual FOV distortion gradients and unaveraged
+single-direction anisotropy enter additionally, as listed in Supplementary Table~S14.
+
+To evaluate compatibility with the $n=3$ certificate readings on an equal footing, we contrast a conditional certificate
+budget, \texttt{cert+}, against a symmetric budget, \texttt{cert++}. While \texttt{cert+} adds only shared optical and
+vendor terms to the certificate's two-term model, \texttt{cert++} incorporates three unrecorded manual-readout terms:
+whole-pixel cursor quantization over ten fringes with rectangular half-width $\pm 1/(10D)$, high-$Q$ region selection
+from the manual proxy, and unaveraged single-direction anisotropy $\varepsilon\cos 2\phi$, modelled as a U-shaped
+arcsine distribution bounded on $[-\varepsilon,+\varepsilon]$ with standard uncertainty $\varepsilon/\sqrt{2}$. Because
+endpoint-clicking habits and preferred measurement orientations are unrecorded and can remain correlated across the
+three manual readings rather than averaging into $s_{\mathrm{cert}}$, cursor quantization and single-direction
+anisotropy enter conservatively as unaveraged systematic bounds; sensitivities to triangular cursor rounding and
+independent-draw averaging are documented in Supplementary Table~S15.
+
+In same-image-set comparisons $\delta=100\ln(K_{\mathrm{auto}}/K_{\mathrm{cert}})\,\%$, shared $\dref$, full-field
+CTF, common vendor transfer and temperature cancel algebraically, whereas full-field threshold sensitivity and localized
+manual sampling offset remain as distinct protocol-definition terms on opposite sides. Across 30 scenarios in 2025 and
+10 in 2026, we compare Welch--Satterthwaite GUM intervals against $5\times 10^5$-trial Normal-log and heavy-tailed
+Student-log Monte Carlo propagation. All calculations were carried out in an open-source Python scientific computing
+environment whose package versions are archived in Supplementary Section~S6.

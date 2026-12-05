@@ -1,0 +1,30 @@
+\section{Conclusions}\label{sec:conclusions}
+
+Image restoration, sub-pixel frequency estimation, spatial windowing and peak selection act jointly as a percent-level
+error source in lattice-based TEM magnification calibration, yielding three primary conclusions:
+\begin{enumerate}
+  \item \textbf{Routine protocol comparison and symmetric uncertainty}: Without low-dose denoising, automated full-field
+  reanalysis of the 2025 certificate micrographs yields spacings $1.4\text{--}2.3\,\%$ above manual certificate means
+  across all archived frames and every three-frame subset at 800k and 400k. Within-session expanded relative
+  uncertainties are $1.5\text{--}1.6\,\%$ for full-field $K$ and $1.7\text{--}2.0\,\%$ for localized ROI application.
+  Under the specified manual-readout model---incorporating ten-fringe cursor quantization, high-$Q$ region selection and
+  U-shaped single-direction anisotropy---the symmetric \texttt{cert++} budget reconciles three of four 2025
+  magnifications with zero at 95\,\% confidence, indicating compatibility with protocol asymmetry rather than instrument
+  drift.
+
+  \item \textbf{Low-dose restoration bias and retention-preserving mitigation}: Under binomial dose thinning at roughly
+  6~high-frequency equivalent quanta px$^{-1}$, \texttt{BM3D}, \texttt{Noise2Void} and \texttt{Noise2Noise} shift
+  fixed-peak \texttt{Gauss128} spacings by $1.2\text{--}2.7\,\%$ pooled across 400k--800k and up to $3.4\text{--}4.0\,\%$
+  at individual magnifications while retaining $84\text{--}89\,\%$ of reference peaks. Subtracting an azimuthally
+  estimated radial background via \texttt{GaussBgSub128} keeps linear-filter shifts within $\pm 0.2\,\%$ and cuts
+  nonlinear bias roughly threefold at full $85\text{--}93\,\%$ retention, whereas switching to \texttt{DTFT256} reaches
+  $0.10\text{--}0.19\,\%$ at the cost of $31\text{--}42\,\%$ refinement loss of weak reflections.
+
+  \item \textbf{Physical mechanism and metrological practice}: Our parameter-free expected-spectrum model quantitatively
+  predicts linear-filter spacing bias under controlled signal and noise covariances, placing $179/192$ cells inside
+  95\,\% Monte Carlo intervals. Its closed-form scaling law further estimates experimental shift magnitudes from
+  unfiltered peak widths given the filter slope and target peak SNR. By contrast, fixed-dose PSNR fails to rank
+  dimensional bias, and denoising does not consistently improve single-peak repeat precision. Dose-tolerant calibrations
+  should therefore use raw count frames directly, and low-dose lattice metrology must validate restoration, estimator,
+  window size and peak retention jointly.
+\end{enumerate}
